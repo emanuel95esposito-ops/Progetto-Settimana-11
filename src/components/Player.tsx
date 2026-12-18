@@ -1,0 +1,173 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+	FaBackward,
+	FaForward,
+	FaPause,
+	FaPlay,
+	FaRandom,
+	FaRedo,
+} from 'react-icons/fa';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import {
+	alternaCasuale,
+	alternaRipeti,
+	impostaProgresso,
+	impostaVolume,
+	pausa,
+	riproduci,
+} from '../redux/playerSlice';
+import { precedente, successivo } from '../redux/queueSlice';
+import { formattaDurata } from './formatta';
+
+const Player = () => {
+	const audioRef = useRef<HTMLAudioElement>(null);
+	// L'anteprima di Deezer dura 30 secondi, non quanto il brano intero:
+	// la durata vera arriva dal file audio, non da track.duration.
+	const [durata, setDurata] = useState(30);
+	const dispatch = useAppDispatch();
+	const { branoCorrente, inRiproduzione, volume, progresso, ripeti, casuale } =
+		useAppSelector((stato) => stato.player);
+
+	// L'elemento audio e' un oggetto del DOM con una vita sua: non puo' stare
+	// nello stato. Questo effetto lo tiene allineato a Redux, che resta
+	// l'unica fonte di verita' su cosa sta suonando.
+	useEffect(() => {
+		const audio = audioRef.current;
+		if (!audio) return;
+		if (inRiproduzione) {
+			// play() restituisce una Promise che il browser rifiuta se l'utente
+			// non ha ancora interagito con la pagina. Senza catch finirebbe in
+			// console come errore non gestito.
+			audio.play().catch(() => dispatch(pausa()));
+		} else {
+			audio.pause();
+		}
+	}, [inRiproduzione, branoCorrente, dispatch]);
+
+	useEffect(() => {
+		if (audioRef.current) audioRef.current.volume = volume;
+	}, [volume]);
+
+	if (!branoCorrente) return null;
+
+	const vaiA = (secondi: number) => {
+		if (audioRef.current) audioRef.current.currentTime = secondi;
+		dispatch(impostaProgresso(secondi));
+	};
+
+	return (
+		<footer
+			className="position-fixed bottom-0 start-0 w-100 d-flex align-items-center gap-3 px-3 py-2 border-top"
+			style={{
+				backgroundColor: 'var(--bg-player)',
+				borderColor: '#282828',
+			}}
+		>
+			<audio
+				ref={audioRef}
+				src={branoCorrente.preview}
+				onTimeUpdate={(e) =>
+					dispatch(impostaProgresso(e.currentTarget.currentTime))
+				}
+				onLoadedMetadata={(e) => setDurata(e.currentTarget.duration)}
+				onEnded={() => dispatch(successivo())}
+			/>
+
+			<img
+				src={branoCorrente.album.cover_medium}
+				alt=""
+				width={56}
+				height={56}
+			/>
+			<div className="flex-shrink-0" style={{ width: 180 }}>
+				<div className="text-truncate">{branoCorrente.title}</div>
+				<small style={{ color: 'var(--text-secondary)' }}>
+					{branoCorrente.artist.name}
+				</small>
+			</div>
+
+			<div className="d-flex flex-column align-items-center flex-grow-1 gap-1">
+				<div className="d-flex align-items-center gap-3">
+					<button
+						type="button"
+						className="btn btn-link p-0"
+						style={{ color: casuale ? 'var(--accent)' : 'var(--text-secondary)' }}
+						onClick={() => dispatch(alternaCasuale())}
+						aria-label="Riproduzione casuale"
+					>
+						<FaRandom />
+					</button>
+					<button
+						type="button"
+						className="btn btn-link p-0 text-white"
+						onClick={() => dispatch(precedente())}
+						aria-label="Brano precedente"
+					>
+						<FaBackward />
+					</button>
+					<button
+						type="button"
+						className="btn rounded-circle d-flex align-items-center justify-content-center"
+						style={{ backgroundColor: '#fff', width: 36, height: 36 }}
+						onClick={() =>
+							dispatch(inRiproduzione ? pausa() : riproduci())
+						}
+						aria-label={inRiproduzione ? 'Pausa' : 'Riproduci'}
+					>
+						{inRiproduzione ? <FaPause /> : <FaPlay />}
+					</button>
+					<button
+						type="button"
+						className="btn btn-link p-0 text-white"
+						onClick={() => dispatch(successivo())}
+						aria-label="Brano successivo"
+					>
+						<FaForward />
+					</button>
+					<button
+						type="button"
+						className="btn btn-link p-0"
+						style={{ color: ripeti ? 'var(--accent)' : 'var(--text-secondary)' }}
+						onClick={() => dispatch(alternaRipeti())}
+						aria-label="Ripeti"
+					>
+						<FaRedo />
+					</button>
+				</div>
+
+				<div className="d-flex align-items-center gap-2 w-100">
+					<small style={{ color: 'var(--text-secondary)' }}>
+						{formattaDurata(Math.floor(progresso))}
+					</small>
+					<input
+						type="range"
+						className="form-range"
+						min={0}
+						max={durata}
+						step={0.1}
+						value={progresso}
+						onChange={(e) => vaiA(Number(e.target.value))}
+						aria-label="Avanzamento"
+					/>
+					<small style={{ color: 'var(--text-secondary)' }}>
+						{formattaDurata(Math.floor(durata))}
+					</small>
+				</div>
+			</div>
+
+			<input
+				type="range"
+				className="form-range flex-shrink-0"
+				style={{ width: 110 }}
+				min={0}
+				max={1}
+				step={0.05}
+				value={volume}
+				onChange={(e) => dispatch(impostaVolume(Number(e.target.value)))}
+				aria-label="Volume"
+			/>
+		</footer>
+	);
+};
+
+export default Player;

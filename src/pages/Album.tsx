@@ -16,27 +16,31 @@ interface RispostaAlbum extends AlbumTipo {
 
 export default function Album() {
 	const { id = '' } = useParams();
-	const [album, setAlbum] = useState<RispostaAlbum | null>(null);
-	const [errore, setErrore] = useState<string | null>(null);
+	// L'esito porta con se' l'id a cui appartiene: se non coincide con quello
+	// nell'URL si e' ancora in caricamento, senza azzerare lo stato nell'effetto.
+	const [esito, setEsito] = useState<{
+		id: string;
+		album: RispostaAlbum | null;
+		errore: string | null;
+	} | null>(null);
 
 	useEffect(() => {
 		const controller = new AbortController();
-		setAlbum(null);
-		setErrore(null);
 		fetch(`${BASE}/album/${encodeURIComponent(id)}`, { signal: controller.signal })
 			.then((r) => {
 				if (!r.ok) throw new Error(`Album non trovato (HTTP ${r.status})`);
 				return r.json() as Promise<RispostaAlbum>;
 			})
-			.then(setAlbum)
+			.then((album) => setEsito({ id, album, errore: null }))
 			.catch((e: Error) => {
-				if (e.name !== 'AbortError') setErrore(e.message);
+				if (e.name !== 'AbortError') setEsito({ id, album: null, errore: e.message });
 			});
 		return () => controller.abort();
 	}, [id]);
 
-	if (errore) return <p role="alert">{errore}</p>;
-	if (!album) return <p>Caricamento…</p>;
+	if (esito?.id !== id) return <p>Caricamento…</p>;
+	if (esito.errore) return <p role="alert">{esito.errore}</p>;
+	const album = esito.album!;
 
 	const brani: Track[] = album.tracks.data.map((b) => ({
 		...b,

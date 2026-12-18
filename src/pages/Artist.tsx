@@ -6,23 +6,35 @@ import type { Track } from '../types/deezer';
 
 export default function Artist() {
 	const { nome = '' } = useParams();
-	const [brani, setBrani] = useState<Track[] | null>(null);
-	const [errore, setErrore] = useState<string | null>(null);
+	// L'esito porta con se' il nome a cui appartiene: se non coincide con quello
+	// nell'URL e' di un altro artista, quindi si e' ancora in caricamento.
+	// Cosi' non serve azzerare lo stato dentro l'effetto a ogni cambio di nome.
+	const [esito, setEsito] = useState<{
+		nome: string;
+		brani: Track[] | null;
+		errore: string | null;
+	} | null>(null);
 
 	useEffect(() => {
 		const controller = new AbortController();
-		setBrani(null);
-		setErrore(null);
 		cercaBrani(nome, controller.signal)
 			// La ricerca per nome restituisce anche brani di altri artisti.
 			.then((r) =>
-				setBrani(r.filter((b) => b.artist.name.toLowerCase() === nome.toLowerCase()))
+				setEsito({
+					nome,
+					brani: r.filter((b) => b.artist.name.toLowerCase() === nome.toLowerCase()),
+					errore: null,
+				})
 			)
 			.catch((e: Error) => {
-				if (e.name !== 'AbortError') setErrore(e.message);
+				if (e.name !== 'AbortError') setEsito({ nome, brani: null, errore: e.message });
 			});
 		return () => controller.abort();
 	}, [nome]);
+
+	const caricamento = esito?.nome !== nome;
+	const brani = caricamento ? null : esito.brani;
+	const errore = caricamento ? null : esito.errore;
 
 	return (
 		<>
@@ -30,7 +42,7 @@ export default function Artist() {
 				<h1>{nome}</h1>
 			</div>
 			{errore && <p role="alert">{errore}</p>}
-			{!errore && brani === null && <p>Caricamento…</p>}
+			{caricamento && <p>Caricamento…</p>}
 			{brani?.length === 0 && <p>Nessun brano trovato per questo artista.</p>}
 			<div className="griglia-brani">
 				{brani?.map((brano, i) => (

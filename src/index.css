@@ -237,7 +237,11 @@ body {
 	display: flex;
 	gap: 16px;
 	overflow-x: auto;
-	padding-bottom: 8px;
+	scrollbar-width: none;
+}
+
+.riga-scorrevole::-webkit-scrollbar {
+	display: none;
 }
 
 
