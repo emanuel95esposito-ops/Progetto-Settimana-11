@@ -1,6 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 import Layout from './components/Layout';
-import Player from './components/Player';
 import Album from './pages/Album';
 import Brano from './pages/Brano';
 import Artist from './pages/Artist';
@@ -23,8 +22,6 @@ function App() {
 					<Route path="*" element={<NotFound />} />
 				</Route>
 			</Routes>
-			{/* Fuori dalle rotte: la musica non deve fermarsi cambiando pagina. */}
-			<Player />
 		</BrowserRouter>
 	);
 }

@@ -43,3 +43,20 @@ export interface AlbumDettaglio extends Album {
 	duration: number;
 	tracks: { data: Track[] };
 }
+
+// Un elemento di artist/<id>/albums: solo i campi che la risposta ha davvero.
+// record_type distingue album, singoli ed EP.
+export interface AlbumArtista {
+	id: number;
+	title: string;
+	link: string;
+	cover_medium: string;
+	cover_big: string;
+	cover_xl: string;
+	genre_id: number;
+	fans: number;
+	release_date: string;
+	record_type: string;
+	tracklist: string;
+	explicit_lyrics: boolean;
+}

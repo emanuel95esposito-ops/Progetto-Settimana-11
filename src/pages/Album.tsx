@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
+import RigaTraccia from '../components/RigaTraccia';
 import { SkeletonBrani } from '../components/Skeleton';
-import TrackCard from '../components/TrackCard';
+import { formattaDurataTotale } from '../components/formatta';
 import type { Album as AlbumTipo, Artist, Track } from '../types/deezer';
 
 // api.ts non ha una funzione per l'album, quindi la chiamata e' qui.
@@ -13,6 +14,11 @@ type BranoGrezzo = Omit<Track, 'album'>;
 interface RispostaAlbum extends AlbumTipo {
 	artist: Artist;
 	tracks: { data: BranoGrezzo[] };
+	// Campi che la risposta porta e il tipo Album non dichiara, perche'
+	// altrove servono solo id, titolo e copertina.
+	release_date: string;
+	nb_tracks: number;
+	duration: number;
 }
 
 export default function Album() {
@@ -55,17 +61,30 @@ export default function Album() {
 
 	return (
 		<>
-			<div className="intestazione-pagina d-flex flex-wrap align-items-center justify-content-between mb-4">
+			<header className="intestazione-album d-flex flex-wrap align-items-end gap-4 mb-4">
+				<img
+					className="album-copertina rounded-3"
+					src={album.cover_medium}
+					alt={`Copertina di ${album.title}`}
+				/>
 				<div>
+					<p className="album-tipo mb-1">Album</p>
 					<h1 className="m-0">{album.title}</h1>
-					<p className="sottotitolo mt-1 mb-0">{album.artist.name}</p>
+					<p className="sottotitolo mt-2 mb-0">
+						<Link to={`/artista/${encodeURIComponent(album.artist.name)}`}>
+							{album.artist.name}
+						</Link>
+						{album.release_date && ` · ${album.release_date.slice(0, 4)}`}
+						{` · ${album.nb_tracks} brani`}
+						{album.duration > 0 && ` · ${formattaDurataTotale(album.duration)}`}
+					</p>
 				</div>
-			</div>
-			<div className="griglia-brani d-flex flex-wrap gap-3">
+			</header>
+			<ol className="scaletta list-unstyled m-0">
 				{brani.map((brano, i) => (
-					<TrackCard key={brano.id} brano={brano} brani={brani} indice={i} />
+					<RigaTraccia key={brano.id} brano={brano} brani={brani} indice={i} />
 				))}
-			</div>
+			</ol>
 		</>
 	);
 }

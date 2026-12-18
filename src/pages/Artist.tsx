@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { cercaBrani } from '../api';
 import BiografiaArtista from '../components/BiografiaArtista';
+import DiscografiaArtista from '../components/DiscografiaArtista';
+import PopolariArtista from '../components/PopolariArtista';
 import { SkeletonBrani } from '../components/Skeleton';
 import TrackCard from '../components/TrackCard';
 import type { Track } from '../types/deezer';
@@ -37,6 +39,8 @@ export default function Artist() {
 	const caricamento = esito?.nome !== nome;
 	const brani = caricamento ? null : esito.brani;
 	const errore = caricamento ? null : esito.errore;
+	// La rotta porta il nome, non l'id: l'id si legge dai brani trovati.
+	const idArtista = brani?.[0]?.artist.id;
 
 	return (
 		<>
@@ -44,6 +48,12 @@ export default function Artist() {
 				<h1 className="m-0">{nome}</h1>
 			</div>
 			<BiografiaArtista nome={nome} />
+			{idArtista !== undefined && (
+				<>
+					<PopolariArtista id={idArtista} />
+					<DiscografiaArtista id={idArtista} />
+				</>
+			)}
 			{errore && <p role="alert">{errore}</p>}
 			{caricamento && <SkeletonBrani />}
 			{brani?.length === 0 && <p>Nessun brano trovato per questo artista.</p>}

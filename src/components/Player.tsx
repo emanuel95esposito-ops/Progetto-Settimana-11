@@ -9,7 +9,6 @@ import {
 	FaRandom,
 	FaRedo,
 } from 'react-icons/fa';
-import Offcanvas from 'react-bootstrap/Offcanvas';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import {
 	aggiornaAnteprima,
@@ -24,7 +23,12 @@ import { precedente, successivo } from '../redux/queueSlice';
 import { cercaBrano } from '../api';
 import { formattaDurata } from './formatta';
 
-const Player = () => {
+interface Props {
+	codaAperta: boolean;
+	onToggleCoda: () => void;
+}
+
+const Player = ({ codaAperta, onToggleCoda }: Props) => {
 	const audioRef = useRef<HTMLAudioElement>(null);
 	// Il player sta accanto alla sidebar, ma dove la sidebar non c'e' parte
 	// dal bordo: il Player vive fuori dalle rotte e la deve leggere da se'.
@@ -35,8 +39,6 @@ const Player = () => {
 	const dispatch = useAppDispatch();
 	const { branoCorrente, inRiproduzione, volume, progresso, ripeti, casuale } =
 		useAppSelector((stato) => stato.player);
-	const coda = useAppSelector((stato) => stato.queue);
-	const [codaAperta, setCodaAperta] = useState(false);
 
 	// L'elemento audio e' un oggetto del DOM con una vita sua: non puo' stare
 	// nello stato. Questo effetto lo tiene allineato a Redux, che resta
@@ -248,36 +250,13 @@ const Player = () => {
 				<button
 					type="button"
 					className="btn btn-link p-0 text-white"
-					onClick={() => setCodaAperta(true)}
+					onClick={onToggleCoda}
 					aria-label="Mostra la coda"
+					aria-pressed={codaAperta}
 				>
 					<FaListUl />
 				</button>
 			</div>
-
-			<Offcanvas
-				show={codaAperta}
-				onHide={() => setCodaAperta(false)}
-				placement="end"
-				className="coda"
-			>
-				<Offcanvas.Header closeButton closeVariant="white">
-					<Offcanvas.Title>In coda</Offcanvas.Title>
-				</Offcanvas.Header>
-				<Offcanvas.Body>
-					<ol className="list-group list-group-flush list-group-numbered">
-						{coda.brani.map((brano, i) => (
-							<li
-								key={`${brano.id}-${i}`}
-								className={`list-group-item${i === coda.indice ? ' corrente fw-bold' : ''}`}
-								aria-current={i === coda.indice}
-							>
-								{brano.title} <small>{brano.artist.name}</small>
-							</li>
-						))}
-					</ol>
-				</Offcanvas.Body>
-			</Offcanvas>
 		</footer>
 	);
 };

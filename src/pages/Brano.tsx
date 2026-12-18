@@ -6,7 +6,9 @@ import { cercaBrano, cercaTesto, leggiVersi } from '../api';
 import type { Verso } from '../api';
 import type { Track } from '../types/deezer';
 import { OFFSET_ANTEPRIME } from '../dati/offsetAnteprime';
-import { useAppSelector } from '../redux/hooks';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { playQueue } from '../redux/playerSlice';
+import type { RootState } from '../redux/store';
 
 export default function Brano() {
 	const { id = '' } = useParams();
@@ -19,6 +21,7 @@ export default function Brano() {
 	const branoInAscolto = useAppSelector((stato) => stato.player.branoCorrente);
 	const progresso = useAppSelector((stato) => stato.player.progresso);
 	const navigate = useNavigate();
+	const dispatch = useAppDispatch();
 
 	// Quando il player cambia brano, la pagina lo segue: ma solo se stava
 	// mostrando proprio il brano che suonava. Altrimenti aprire il testo di una
@@ -47,10 +50,22 @@ export default function Brano() {
 				const trovato = await cercaBrano(id, controllore.signal);
 				setBrano(trovato);
 
+				// Il player segue la pagina appena aperta, senza partire. Lo stato si
+				// legge al momento e non con un selettore: con il selettore fra le
+				// dipendenze, un cambio di brano dal player rimetterebbe qui quello
+				// della pagina prima che la pagina faccia in tempo a seguirlo.
+				// Se e' gia' lui non si tocca, per non interrompere l'ascolto.
+				dispatch((inoltra, leggiStato: () => RootState) => {
+					if (leggiStato().player.branoCorrente?.id !== trovato.id) {
+						inoltra(playQueue({ brani: [trovato], indice: 0, avvia: false }));
+					}
+				});
+
 				const testo = await cercaTesto(
 					trovato.title,
 					trovato.artist.name,
-					controllore.signal
+					controllore.signal,
+					trovato.duration
 				);
 				if (testo?.sincronizzato) {
 					setVersi(leggiVersi(testo.sincronizzato));
@@ -68,7 +83,7 @@ export default function Brano() {
 
 		carica();
 		return () => controllore.abort();
-	}, [id]);
+	}, [id, dispatch]);
 
 	// L'anteprima di Deezer e' un estratto di trenta secondi che parte da un
 	// punto che l'API non dichiara e che non e' lo stesso per tutti i brani.

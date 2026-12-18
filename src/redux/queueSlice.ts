@@ -70,4 +70,11 @@ export const precedente = (): Thunk => (dispatch, getState) => {
 	}
 };
 
+// Salta a un brano della coda corrente senza ricostruirla.
+export const vaiA = (indice: number): Thunk => (dispatch, getState) => {
+	const { brani } = getState().queue;
+	if (indice < 0 || indice >= brani.length) return;
+	dispatch(playQueue({ brani, indice }));
+};
+
 export default queueSlice.reducer;

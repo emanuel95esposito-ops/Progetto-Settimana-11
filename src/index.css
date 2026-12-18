@@ -77,8 +77,6 @@ body {
 	width: 180px;
 	padding: 12px;
 	background-color: var(--bg-elev);
-	/* Si animano solo transform e ombra: sono le due proprieta' che il browser
-	   sa comporre senza ricalcolare il layout a ogni fotogramma. */
 	transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
 
 	&:hover {
@@ -231,18 +229,43 @@ body {
 	color: var(--text-primary);
 }
 
-.coda {
+.pannello-coda {
+	position: fixed;
+	top: 0;
+	right: 0;
+	width: 320px;
+	height: 100vh;
+	padding-bottom: 96px;
 	background-color: var(--bg-elev);
-	color: var(--text-primary);
+	border-left: 1px solid var(--bg-elev-hover);
 
-	.list-group-item {
-		background-color: transparent;
+	a {
+		color: inherit;
+	}
+
+	.coda-titolo,
+	.coda-secondario {
 		color: var(--text-secondary);
-		border-color: var(--bg-elev-hover);
+	}
 
-		&.corrente {
-			color: var(--accent);
+	.corrente {
+		color: var(--accent);
+	}
+
+	.coda-traccia {
+		color: var(--text-primary);
+		transition: background-color 0.2s;
+
+		&:hover {
+			background-color: var(--bg-elev-hover);
 		}
+	}
+
+	.coda-estratto {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
 	}
 }
 
@@ -278,8 +301,6 @@ body {
 	box-shadow: 0 8px 32px rgb(0 0 0 / 0.6);
 }
 
-/* Le tre scorciatoie dell'intestazione: niente colore di collegamento, qui
-   sono comandi e non testo. */
 .pillola {
 	background-color: rgb(255 255 255 / 0.12);
 	color: var(--text-primary);
@@ -292,11 +313,46 @@ body {
 	}
 }
 
+.intestazione-album {
+	.album-copertina {
+		width: 180px;
+		height: 180px;
+		box-shadow: 0 8px 32px rgb(0 0 0 / 0.6);
+	}
+
+	.album-tipo {
+		color: var(--text-secondary);
+		font-size: 0.8rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+}
+
+.scaletta {
+	max-width: 900px;
+
+	.traccia {
+		transition: background-color 0.2s;
+
+		&:hover {
+			background-color: var(--bg-elev-hover);
+		}
+	}
+
+	.traccia-numero {
+		width: 24px;
+		color: var(--text-secondary);
+	}
+
+	.traccia-durata {
+		width: 48px;
+		color: var(--text-secondary);
+		font-size: 0.9rem;
+	}
+}
+
 .pagina-brano {
 	position: relative;
-	/* Lo sfondo sta in uno pseudo-elemento dietro al contenuto: cosi' la
-	   sfocatura non tocca il testo, che resta nitido. isolation crea il
-	   contesto in cui z-index: -1 resta dentro questa pagina. */
 	isolation: isolate;
 	overflow: hidden;
 
@@ -314,7 +370,6 @@ body {
 		transform: scale(1.1);
 	}
 
-	/* Velatura scura: su una copertina chiara il testo bianco sparirebbe. */
 	&::after {
 		content: '';
 		position: absolute;
@@ -402,7 +457,48 @@ body {
 	}
 }
 
+.discografia {
+	a {
+		color: inherit;
+	}
+
+	.disco-anno {
+		color: var(--text-secondary);
+	}
+}
+
+.footer-crediti {
+	border-top: 1px solid var(--bg-elev-hover);
+	color: var(--text-secondary);
+
+	a {
+		color: inherit;
+
+		&:hover {
+			color: var(--text-primary);
+		}
+	}
+}
+
+.sidebar-artisti {
+	display: none;
+
+	.sidebar-titolo {
+		padding-inline: 12px;
+		color: var(--text-secondary);
+	}
+}
+
 @media (min-width: 936px) {
+	.pannello-coda {
+		position: sticky;
+		flex-shrink: 0;
+	}
+
+	.sidebar-artisti {
+		display: flex;
+	}
+
 	.layout {
 		display: flex;
 		min-height: 100vh;
@@ -421,25 +517,11 @@ body {
 		gap: 24px;
 	}
 
-	/* Il player e' largo quanto la finestra, il contenuto no: il testo e'
-	   centrato fra i contenuti, che cominciano dopo la sidebar, e cadrebbe
-	   mezza sidebar piu' a destra del tasto di riproduzione. Lo spostamento
-	   va fatto con position, non con un margine: un margine fisso a destra
-	   lascerebbe 'auto' quello a sinistra, che si prenderebbe tutto lo
-	   spazio e spingerebbe il testo dalla parte sbagliata. */
-	/* I due lati del player hanno la stessa larghezza, altrimenti i comandi
-	   di mezzo non cadono al centro della finestra: a sinistra c'e' il brano
-	   in ascolto, a destra solo volume e coda, e il volume sparisce sotto i
-	   1200. Con i lati pari il tasto di riproduzione sta al centro, dove sta
-	   anche il testo. */
 	.player-brano,
 	.player-lato {
 		flex: 0 0 var(--player-lato);
 	}
 
-	/* Il player comincia dove finisce la sidebar, come i contenuti: cosi' i
-	   suoi comandi e il testo del brano cadono sulla stessa verticale senza
-	   doverne spostare nessuno dei due. */
 	.player {
 		left: var(--sidebar-larghezza);
 

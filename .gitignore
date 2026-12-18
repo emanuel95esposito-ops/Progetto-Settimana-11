@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Variabili d'ambiente: i valori restano sulla macchina, i nomi stanno in
+# .env.example perche' chi clona sappia cosa serve.
+.env
+.env.*
+!.env.example
