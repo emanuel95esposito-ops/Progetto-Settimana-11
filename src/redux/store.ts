@@ -3,6 +3,7 @@ import searchReducer from './searchSlice';
 import likedReducer from './likedSlice';
 import playerReducer from './playerSlice';
 import queueReducer from './queueSlice';
+import recentReducer from './recentSlice';
 
 export const store = configureStore({
 	reducer: {
@@ -10,6 +11,7 @@ export const store = configureStore({
 		liked: likedReducer,
 		player: playerReducer,
 		queue: queueReducer,
+		recent: recentReducer,
 	},
 });
 
