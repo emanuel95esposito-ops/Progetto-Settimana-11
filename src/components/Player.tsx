@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import {
 	FaBackward,
 	FaForward,
@@ -26,6 +26,9 @@ import { formattaDurata } from './formatta';
 
 const Player = () => {
 	const audioRef = useRef<HTMLAudioElement>(null);
+	// Il player sta accanto alla sidebar, ma dove la sidebar non c'e' parte
+	// dal bordo: il Player vive fuori dalle rotte e la deve leggere da se'.
+	const aTuttaPagina = useLocation().pathname.startsWith('/brano/');
 	// L'anteprima di Deezer dura 30 secondi, non quanto il brano intero:
 	// la durata vera arriva dal file audio, non da track.duration.
 	const [durata, setDurata] = useState(30);
@@ -113,7 +116,9 @@ const Player = () => {
 
 	return (
 		<footer
-			className="player position-fixed bottom-0 d-flex align-items-center gap-3 px-3 py-2"
+			className={`player position-fixed bottom-0 d-flex align-items-center gap-3 px-3 py-2${
+				aTuttaPagina ? ' player-intero' : ''
+			}`}
 		>
 			<audio
 				ref={audioRef}

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { FaCompactDisc, FaHome, FaMicrophoneAlt } from 'react-icons/fa';
 import { Link, useNavigate, useParams } from 'react-router';
 import { cercaBrano, cercaTesto, leggiVersi } from '../api';
 import type { Verso } from '../api';
 import type { Track } from '../types/deezer';
-import { formattaDurata } from '../components/formatta';
 import { OFFSET_ANTEPRIME } from '../dati/offsetAnteprime';
 import { useAppSelector } from '../redux/hooks';
 
@@ -121,9 +122,29 @@ export default function Brano() {
 	// Quando l'audio puo' essere seguito comanda lui, altrimenti lo scorrimento.
 	const indiceAcceso = sincronizzato ? indiceCorrente : sceltaAMano;
 
+	// Si sposta il riquadro, non la riga: scrollIntoView fa scorrere ogni
+	// antenato che possa scorrere, e la pagina del brano, da quando ha lo
+	// sfondo dietro al contenuto, rientra fra questi. Il risultato era
+	// l'intestazione che se ne saliva a ogni clic su un verso.
+	const centraVerso = (riga: HTMLElement) => {
+		const box = boxRef.current;
+		if (!box) return;
+		const misuraRiga = riga.getBoundingClientRect();
+		const misuraBox = box.getBoundingClientRect();
+		box.scrollTo({
+			top:
+				box.scrollTop +
+				(misuraRiga.top - misuraBox.top) -
+				(misuraBox.height - misuraRiga.height) / 2,
+			behavior: 'smooth',
+		});
+	};
+
 	useEffect(() => {
 		if (!sincronizzato || indiceCorrente < 0) return;
-		versoRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+		if (versoRef.current) centraVerso(versoRef.current);
+		// centraVerso legge solo dei ref: non serve fra le dipendenze.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [sincronizzato, indiceCorrente]);
 
 	if (caricamento) return <p className="p-4">Carico il brano…</p>;
@@ -132,25 +153,41 @@ export default function Brano() {
 	}
 
 	return (
-		<article className="p-4 pagina-brano d-flex flex-column">
-			<header className="d-flex align-items-center gap-3 mb-2">
-				<img src={brano.album.cover_medium} alt="" width={88} height={88} />
-				<div>
-					<h1 className="h3 mb-1">{brano.title}</h1>
-					<p className="mb-1">
-						<Link to={`/artista/${encodeURIComponent(brano.artist.name)}`}>
-							{brano.artist.name}
-						</Link>
-						{' · '}
-						<Link to={`/album/${brano.album.id}`}>{brano.album.title}</Link>
-					</p>
-					<p className="mb-0" style={{ color: 'var(--text-secondary)' }}>
-						{formattaDurata(brano.duration)}
-					</p>
-				</div>
+		<article
+			className="p-4 pagina-brano d-flex flex-column"
+			style={
+				{
+					'--copertina': `url("${brano.album.cover_medium}")`,
+				} as CSSProperties
+			}
+		>
+			<header className="text-center mb-3">
+				<h1 className="h3 mb-3">{brano.title}</h1>
+				<img
+					className="brano-copertina rounded-3 mb-3"
+					src={brano.album.cover_medium}
+					alt={`Copertina di ${brano.album.title}`}
+				/>
+				<nav className="d-flex flex-wrap justify-content-center gap-2">
+					<Link to="/" className="pillola d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1 text-decoration-none">
+						<FaHome aria-hidden="true" /> Home
+					</Link>
+					<Link
+						to={`/artista/${encodeURIComponent(brano.artist.name)}`}
+						className="pillola d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1 text-decoration-none"
+					>
+						<FaMicrophoneAlt aria-hidden="true" /> {brano.artist.name}
+					</Link>
+					<Link
+						to={`/album/${brano.album.id}`}
+						className="pillola d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1 text-decoration-none"
+					>
+						<FaCompactDisc aria-hidden="true" /> {brano.album.title}
+					</Link>
+				</nav>
 			</header>
 
-						{versi.length > 0 ? (
+			{versi.length > 0 ? (
 				<>
 					{sincronizzato ? (
 						<p className="avviso-sincronia in-ascolto">
@@ -176,12 +213,7 @@ export default function Brano() {
 								className={`verso${
 									posizione === indiceAcceso ? ' corrente' : ''
 								}`}
-								onClick={(evento) =>
-									evento.currentTarget.scrollIntoView({
-										block: 'center',
-										behavior: 'smooth',
-									})
-								}
+								onClick={(evento) => centraVerso(evento.currentTarget)}
 							>
 								{verso.testo || '♪'}
 							</p>

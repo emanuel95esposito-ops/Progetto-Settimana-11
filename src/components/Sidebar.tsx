@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { FaHeart, FaHome, FaSearch, FaSpotify } from 'react-icons/fa';
+import { useAppSelector } from '../redux/hooks';
+import { selezionaNumeroPreferiti } from '../redux/likedSlice';
 
 const classeLink =
 	"d-flex align-items-center py-2 rounded fw-semibold text-decoration-none";
@@ -9,6 +11,7 @@ const classeLink =
 export default function Sidebar() {
 	const navigate = useNavigate();
 	const [testo, setTesto] = useState('');
+	const quantiPreferiti = useAppSelector(selezionaNumeroPreferiti);
 
 	const cerca = (e: FormEvent) => {
 		e.preventDefault();
@@ -43,8 +46,13 @@ export default function Sidebar() {
 				<NavLink to="/" end className={classeLink}>
 					<FaHome /> Home
 				</NavLink>
-				<NavLink to="/liked" className={classeLink}>
+				<NavLink to="/preferiti" className={classeLink}>
 					<FaHeart /> Preferiti
+					{quantiPreferiti > 0 && (
+						<span className="sidebar-conteggio ms-auto rounded-pill px-2">
+							{quantiPreferiti}
+						</span>
+					)}
 				</NavLink>
 			</nav>
 		</aside>
