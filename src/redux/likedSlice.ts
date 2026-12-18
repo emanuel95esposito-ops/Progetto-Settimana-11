@@ -20,6 +20,9 @@ const likedSlice = createSlice({
 		togli: (state, action: PayloadAction<number>) =>
 			state.filter((brano) => brano.id !== action.payload),
 		svuota: () => [],
+		// Dopo la fusione con i preferiti salvati sull'account la lista si rimpiazza
+		// per intero: fondere dentro un reducer vorrebbe dire conoscere Firestore.
+		sostituisci: (_state, action: PayloadAction<Track[]>) => action.payload,
 	},
 });
 
@@ -31,5 +34,5 @@ export const selezionaNumeroPreferiti = (s: { liked: LikedState }) =>
 export const selezionaDurataTotale = (s: { liked: LikedState }) =>
 	s.liked.reduce((totale, brano) => totale + brano.duration, 0);
 
-export const { aggiungi, togli, svuota } = likedSlice.actions;
+export const { aggiungi, togli, svuota, sostituisci } = likedSlice.actions;
 export default likedSlice.reducer;

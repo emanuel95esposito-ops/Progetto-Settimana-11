@@ -34,6 +34,7 @@ export default function TrackCard({ brano, brani, indice }: Props) {
 					<FaPlay />
 				</button>
 			</div>
+			<div className="track-testo">
 			<h3 className="track-titolo mb-1 fs-6 fw-bold text-truncate">
 				<Link to={`/brano/${brano.id}`}>{brano.title}</Link>
 			</h3>
@@ -60,6 +61,7 @@ export default function TrackCard({ brano, brani, indice }: Props) {
 				>
 					{piace ? <FaHeart /> : <FaRegHeart />}
 				</button>
+			</div>
 			</div>
 		</article>
 	);

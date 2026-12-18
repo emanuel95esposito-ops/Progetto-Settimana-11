@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import ModaleAccesso from '../auth/ModaleAccesso';
 import Footer from './Footer';
 import PannelloCoda from './PannelloCoda';
 import Player from './Player';
@@ -7,13 +8,18 @@ import Sidebar from './Sidebar';
 
 export default function Layout() {
 	// Il testo di un brano si legge a tutta pagina, come su Spotify: li' la
-	// sidebar toglierebbe spazio alla sola cosa che si sta guardando. Si torna
-	// indietro con la pillola Home dell'intestazione.
+	// sidebar, il pannello della coda e il footer toglierebbero attenzione alla
+	// sola cosa che si sta guardando. Si torna indietro con la pillola Home
+	// dell'intestazione.
 	const { pathname } = useLocation();
 	const aTuttaPagina = pathname.startsWith('/brano/');
-	// Lo stato sta qui perche' lo usano in due: il bottone nel player e il
-	// pannello, che da 936px affianca il contenuto e ne cambia la larghezza.
-	const [codaAperta, setCodaAperta] = useState(false);
+	// Lo stato sta qui e non nel pannello perche' il pannello si smonta sulla
+	// pagina del brano: tornando indietro deve riaprirsi come lo si era lasciato.
+	// Aperta all'avvio dove c'e' posto per affiancarla al contenuto; sotto i
+	// 936px, dove lo coprirebbe, parte chiusa.
+	const [codaAperta, setCodaAperta] = useState(
+		() => window.matchMedia?.('(min-width: 936px)').matches ?? false
+	);
 
 	return (
 		<>
@@ -26,18 +32,22 @@ export default function Layout() {
 					<div className="flex-grow-1">
 						<Outlet />
 					</div>
-					<Footer />
+					{!aTuttaPagina && <Footer />}
 				</main>
-				{codaAperta && <PannelloCoda onChiudi={() => setCodaAperta(false)} />}
+				{!aTuttaPagina && (
+					<PannelloCoda
+						aperto={codaAperta}
+						onToggle={() => setCodaAperta(!codaAperta)}
+					/>
+				)}
 			</div>
 			{/* Il player sta qui e non in App perche' Layout e' la rotta padre di
 			    tutte le pagine: resta montato quando si cambia pagina e la musica non
-			    si ferma. Viene dopo il pannello nel DOM, cosi' lo copre e il bottone
-			    della coda resta raggiungibile anche con il pannello aperto. */}
-			<Player
-				codaAperta={codaAperta}
-				onToggleCoda={() => setCodaAperta(!codaAperta)}
-			/>
+			    si ferma. Viene dopo il pannello nel DOM, cosi' ne copre il fondo. */}
+			<Player />
+			{/* Fuori dal controllo della pagina brano: il blocco al clic su un brano
+			    senza utente puo' aprirla da qualunque pagina. */}
+			<ModaleAccesso />
 		</>
 	);
 }

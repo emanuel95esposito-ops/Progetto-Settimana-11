@@ -169,7 +169,7 @@ export default function Brano() {
 
 	return (
 		<article
-			className="p-4 pagina-brano d-flex flex-column"
+			className="p-3 p-md-4 pagina-brano d-flex flex-column"
 			style={
 				{
 					'--copertina': `url("${brano.album.cover_medium}")`,

@@ -2,7 +2,9 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { FaHeart, FaHome, FaSearch, FaSpotify } from 'react-icons/fa';
-import { useAppSelector } from '../redux/hooks';
+import { esci } from '../auth/auth';
+import { apriAccesso } from '../redux/authSlice';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { selezionaNumeroPreferiti } from '../redux/likedSlice';
 import { artistiRecenti } from '../redux/selettori';
 
@@ -13,7 +15,10 @@ export default function Sidebar() {
 	const navigate = useNavigate();
 	const [testo, setTesto] = useState('');
 	const quantiPreferiti = useAppSelector(selezionaNumeroPreferiti);
-	const artisti = artistiRecenti(useAppSelector((s) => s.recent), 5);
+	const recenti = useAppSelector((s) => s.recent);
+	const artisti = artistiRecenti(recenti, 5);
+	const dispatch = useAppDispatch();
+	const utente = useAppSelector((s) => s.auth.utente);
 
 	const cerca = (e: FormEvent) => {
 		e.preventDefault();
@@ -67,12 +72,51 @@ export default function Sidebar() {
 								to={`/artista/${encodeURIComponent(artista.name)}`}
 								className={classeLink}
 							>
+								{artista.picture_medium ? (
+									<img
+										className="sidebar-avatar rounded-circle object-fit-cover flex-shrink-0"
+										src={artista.picture_medium}
+										alt=""
+									/>
+								) : (
+									<span className="sidebar-avatar flex-shrink-0" />
+								)}
 								<span className="text-truncate">{artista.name}</span>
 							</NavLink>
 						))}
 					</nav>
 				</section>
 			)}
+			<div className="sidebar-accesso d-flex gap-2 mt-auto">
+				{utente ? (
+					<button
+						type="button"
+						className="btn btn-outline-light btn-sm rounded-pill fw-semibold"
+						// Se l'uscita fallisce l'utente resta dentro e puo' riprovare:
+						// non c'e' niente da mostrare in piu'.
+						onClick={() => esci().catch(() => undefined)}
+					>
+						Esci
+					</button>
+				) : (
+					<>
+						<button
+							type="button"
+							className="btn btn-light btn-sm rounded-pill fw-semibold"
+							onClick={() => dispatch(apriAccesso('accedi'))}
+						>
+							Accedi
+						</button>
+						<button
+							type="button"
+							className="btn btn-outline-light btn-sm rounded-pill fw-semibold"
+							onClick={() => dispatch(apriAccesso('registrati'))}
+						>
+							Registrati
+						</button>
+					</>
+				)}
+			</div>
 		</aside>
 	);
 }

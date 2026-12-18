@@ -23,7 +23,9 @@ body {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 12px 16px;
-	padding: 12px 16px;
+	/* A destra resta il posto del tasto fisso che apre la coda: sotto i 936px
+	   la barra e' la prima cosa in alto e il tasto le starebbe sopra. */
+	padding: 12px 64px 12px 16px;
 	background-color: var(--bg-sidebar);
 }
 
@@ -73,6 +75,8 @@ body {
 	padding: 16px 16px 96px;
 }
 
+/* Card dei brani e degli album: stesso aspetto e stesso hover, in un posto
+   solo, cosi' le due griglie non possono divergere. */
 .track-card {
 	width: 180px;
 	padding: 12px;
@@ -83,6 +87,13 @@ body {
 		background-color: var(--bg-elev-hover);
 		transform: translateY(-4px);
 		box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+	}
+
+	/* Altezza fissa: card dei brani e degli album (che hanno meno righe di
+	   testo) restano identiche, qualunque sia il contenuto. */
+	.track-testo {
+		height: 6.5rem;
+		overflow: hidden;
 	}
 
 	.track-copertina {
@@ -143,14 +154,17 @@ body {
 	.track-piede {
 		color: var(--text-secondary);
 	}
+}
 
-	.track-cuore {
-		color: var(--text-secondary);
+/* Fuori da .track-card: il cuore compare anche nelle scalette, dove una
+   regola annidata nella card non arriverebbe e resterebbe del colore del
+   bottone. */
+.track-cuore {
+	color: var(--text-secondary);
 
-		&:hover,
-		&.attivo {
-			color: var(--accent);
-		}
+	&:hover,
+	&.attivo {
+		color: var(--accent);
 	}
 }
 
@@ -158,7 +172,12 @@ body {
 	margin-bottom: 32px;
 }
 
+/* overflow-x: auto promuove overflow-y ad auto: la card che si solleva e la
+   sua ombra verrebbero tagliate. Il padding verticale le fa stare dentro, il
+   margine negativo restituisce lo spazio alla pagina. */
 .riga-scorrevole {
+	padding-block: 20px;
+	margin-block: -20px;
 	scrollbar-width: none;
 
 	&::-webkit-scrollbar {
@@ -167,6 +186,11 @@ body {
 }
 
 .riga-contenitore {
+	/* Senza un contesto proprio il margine negativo del carosello uscirebbe dal
+	   contenitore e sfumature e frecce, che ne misurano l'altezza, sbaverebbero
+	   sul titolo. */
+	display: flow-root;
+
 	.freccia {
 		background-color: color-mix(in srgb, var(--bg-sidebar) 70%, transparent);
 		color: var(--text-primary);
@@ -185,6 +209,9 @@ body {
 
 .intestazione-pagina {
 	gap: 12px;
+	/* Il tasto fisso della coda sta in alto a destra: i comandi della riga
+	   (ordina, riproduci, svuota) non devono finirgli sotto. */
+	padding-right: 56px;
 
 	h1 {
 		font-size: 1.75rem;
@@ -229,18 +256,34 @@ body {
 	color: var(--text-primary);
 }
 
+.coda-apri {
+	background-color: var(--bg-elev);
+}
+
+/* Sotto i 936px copre la pagina, a tutta larghezza sul telefono. */
 .pannello-coda {
 	position: fixed;
 	top: 0;
 	right: 0;
-	width: 320px;
-	height: 100vh;
+	width: 100%;
+	height: 100dvh;
 	padding-bottom: 96px;
-	background-color: var(--bg-elev);
+	background-color: var(--bg-sidebar);
 	border-left: 1px solid var(--bg-elev-hover);
+	/* Lo scorrimento resta, la barra no: due meccanismi perche' Firefox e i
+	   browser WebKit non condividono la proprieta'. */
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
 
 	a {
 		color: inherit;
+	}
+
+	.coda-sezione {
+		background-color: var(--bg-elev);
 	}
 
 	.coda-titolo,
@@ -269,10 +312,31 @@ body {
 	}
 }
 
+/* La foto e' lo sfondo e il testo parte a meta' della sua altezza: l'altezza
+   fissa fa si' che il testo non possa superarla. Il gradiente sopra la foto
+   e' piu' prevedibile di mask-image, che non e' uguale in tutti i browser. */
 .biografia {
-	.biografia-immagine {
-		width: 160px;
-		height: 160px;
+	&.biografia-con-foto {
+		height: 360px;
+
+		.biografia-testo {
+			padding-top: 180px;
+		}
+	}
+
+	.biografia-sfuma {
+		background: linear-gradient(to bottom, transparent, var(--bg-base));
+	}
+
+	.biografia-testo {
+		text-shadow: 0 1px 4px var(--bg-base);
+	}
+
+	.biografia-estratto {
+		display: -webkit-box;
+		-webkit-line-clamp: 4;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
 	}
 
 	.biografia-secondario {
@@ -289,9 +353,66 @@ body {
 	right: 0;
 	background-color: var(--bg-player);
 	border-top: 1px solid var(--bg-elev-hover);
+}
 
-	input[type='range'] {
-		accent-color: var(--text-primary);
+/* Barra con due livelli: il grigio vuoto sotto e il verde della parte piena
+   sopra, in un solo background; la lunghezza del verde la da' il
+   background-size scritto dal componente. Il pallino e' alto quanto l'input,
+   cosi' non serve spostarlo in verticale. */
+.barra {
+	appearance: none;
+	height: 12px;
+	cursor: pointer;
+	background:
+		linear-gradient(var(--accent), var(--accent)) no-repeat left center,
+		linear-gradient(
+				color-mix(in srgb, var(--text-secondary) 35%, transparent),
+				color-mix(in srgb, var(--text-secondary) 35%, transparent)
+			)
+			no-repeat left center;
+
+	&::-webkit-slider-runnable-track {
+		height: 12px;
+		background: transparent;
+	}
+
+	&::-moz-range-track {
+		height: 12px;
+		background: transparent;
+	}
+
+	/* Il pallino sta nascosto e compare con il mouse sopra, durante il
+	   trascinamento o mentre il brano suona. webkit e moz vanno in regole
+	   separate: unendo i due selettori il browser scarta tutto il blocco. */
+	&::-webkit-slider-thumb {
+		appearance: none;
+		width: 12px;
+		height: 12px;
+		border: 0;
+		border-radius: 50%;
+		background-color: var(--accent);
+		opacity: 0;
+	}
+
+	&::-moz-range-thumb {
+		width: 12px;
+		height: 12px;
+		border: 0;
+		border-radius: 50%;
+		background-color: var(--accent);
+		opacity: 0;
+	}
+
+	&:hover::-webkit-slider-thumb,
+	&:active::-webkit-slider-thumb,
+	&.suona::-webkit-slider-thumb {
+		opacity: 1;
+	}
+
+	&:hover::-moz-range-thumb,
+	&:active::-moz-range-thumb,
+	&.suona::-moz-range-thumb {
+		opacity: 1;
 	}
 }
 
@@ -339,6 +460,12 @@ body {
 		}
 	}
 
+	/* In un contenitore flex text-truncate non basta: senza min-width: 0 il
+	   figlio non scende sotto la larghezza del testo e spinge cuore e durata. */
+	.traccia-titolo {
+		min-width: 0;
+	}
+
 	.traccia-numero {
 		width: 24px;
 		color: var(--text-secondary);
@@ -351,7 +478,10 @@ body {
 	}
 }
 
+/* L'altezza e' quella che resta tolti il padding di .contenuto (16 sopra,
+   96 sotto per il player): il testo scorre dentro, la pagina no. */
 .pagina-brano {
+	height: calc(100dvh - 112px);
 	position: relative;
 	isolation: isolate;
 	overflow: hidden;
@@ -377,7 +507,6 @@ body {
 		z-index: -1;
 		background-color: rgb(0 0 0 / 0.55);
 	}
-	height: calc(100vh - 120px);
 }
 
 .testo {
@@ -471,6 +600,19 @@ body {
 	border-top: 1px solid var(--bg-elev-hover);
 	color: var(--text-secondary);
 
+	.social-sfera {
+		width: 32px;
+		height: 32px;
+		background-color: var(--bg-elev-hover);
+		color: var(--text-primary);
+		transition: background-color 0.2s;
+
+		&:hover {
+			background-color: var(--accent);
+			color: var(--bg-sidebar);
+		}
+	}
+
 	a {
 		color: inherit;
 
@@ -478,6 +620,52 @@ body {
 			color: var(--text-primary);
 		}
 	}
+}
+
+/* Sfumatura sui bordi dei caroselli: le card non finiscono tagliate. Il
+   componente ne monta una per lato, solo dove c'e' altro da scorrere.
+   pointer-events: none, altrimenti ruberebbe i clic alle card sotto. */
+.riga-sfuma {
+	width: 96px;
+	pointer-events: none;
+
+	&.destra {
+		background: linear-gradient(to right, transparent, var(--bg-base));
+	}
+
+	&.sinistra {
+		background: linear-gradient(to left, transparent, var(--bg-base));
+	}
+}
+
+.card-evidenza {
+	height: 130px;
+	background-size: cover;
+	background-position: center;
+	color: var(--text-primary);
+	transition: transform 0.2s;
+
+	/* Scurisce il fondo per far leggere il testo su qualunque immagine. */
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to top, var(--bg-sidebar), transparent);
+	}
+
+	&:hover {
+		color: var(--text-primary);
+		transform: translateY(-4px);
+	}
+}
+
+.artisti-vuoto {
+	color: var(--text-secondary);
+}
+
+.sidebar-avatar {
+	width: 28px;
+	height: 28px;
 }
 
 .sidebar-artisti {
@@ -489,10 +677,20 @@ body {
 	}
 }
 
+@media (min-width: 576px) {
+	.pannello-coda {
+		width: 320px;
+	}
+}
+
 @media (min-width: 936px) {
 	.pannello-coda {
 		position: sticky;
 		flex-shrink: 0;
+	}
+
+	.pagina-brano {
+		height: calc(100dvh - 120px);
 	}
 
 	.sidebar-artisti {
@@ -536,7 +734,8 @@ body {
 		padding: 24px 32px 96px;
 	}
 
-	.sidebar-nav {
+	.sidebar-nav,
+	.sidebar-accesso {
 		flex-direction: column;
 	}
 

@@ -13,8 +13,14 @@ const brano = (id: number): Track => ({
 	artist: {
 		id: 10,
 		name: 'Artista di prova',
-		picture_medium: 'https://esempio.test/artista.jpg',
+		link: 'https://esempio.test/artista/10',
+		picture: 'https://esempio.test/artista/10/foto.jpg',
+		picture_small: 'https://esempio.test/artista/10/foto-small.jpg',
+		picture_medium: 'https://esempio.test/artista/10/foto-medium.jpg',
+		picture_big: 'https://esempio.test/artista/10/foto-big.jpg',
+		picture_xl: 'https://esempio.test/artista/10/foto-xl.jpg',
 		tracklist: 'https://esempio.test/artista/10/top',
+		type: 'artist',
 	},
 	album: {
 		id: 20,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { FaTimes } from 'react-icons/fa';
+import { LuPanelRightClose, LuPanelRightOpen } from 'react-icons/lu';
 import { cercaBiografia } from '../api';
 import type { Biografia } from '../api';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
@@ -33,7 +33,7 @@ function InfoArtista({ nome }: { nome: string }) {
 
 	if (esito?.nome !== nome) {
 		return (
-			<div className="placeholder-glow" role="status" aria-label="Caricamento">
+			<div className="coda-sezione rounded-3 p-3 placeholder-glow" role="status" aria-label="Caricamento">
 				<span className="placeholder d-block col-5 mb-2" />
 				<span className="placeholder d-block col-12 mb-1" />
 				<span className="placeholder d-block col-9" />
@@ -43,7 +43,7 @@ function InfoArtista({ nome }: { nome: string }) {
 	if (!esito.bio) return null;
 
 	return (
-		<div>
+		<div className="coda-sezione rounded-3 p-3">
 			<Link to={linkArtista(nome)} className="fw-bold d-block mb-1">
 				{nome}
 			</Link>
@@ -57,7 +57,12 @@ function InfoArtista({ nome }: { nome: string }) {
 	);
 }
 
-export default function PannelloCoda({ onChiudi }: { onChiudi: () => void }) {
+interface Props {
+	aperto: boolean;
+	onToggle: () => void;
+}
+
+export default function PannelloCoda({ aperto, onToggle }: Props) {
 	const dispatch = useAppDispatch();
 	const corrente = useAppSelector((s) => s.player.branoCorrente);
 	const { brani, indice } = useAppSelector((s) => s.queue);
@@ -72,22 +77,39 @@ export default function PannelloCoda({ onChiudi }: { onChiudi: () => void }) {
 	const visibili = espansa ? prossimi : prossimi.slice(0, PROSSIMI_VISIBILI);
 	const settimana = artistaDellaSettimana(recenti);
 
+	// Chiuso, resta solo l'icona per riaprirlo, fissa in alto a destra: e' il
+	// bordo dove il pannello comparira' e non occupa spazio nel layout.
+	if (!aperto) {
+		return (
+			<button
+				type="button"
+				className="coda-apri position-fixed top-0 end-0 m-2 btn btn-link p-2 rounded-circle text-white"
+				onClick={onToggle}
+				aria-label="Apri la coda"
+				aria-pressed={false}
+			>
+				<LuPanelRightOpen />
+			</button>
+		);
+	}
+
 	return (
-		<aside className="pannello-coda d-flex flex-column gap-4 px-3 pt-3 overflow-y-auto">
-			<header className="d-flex align-items-center justify-content-between">
-				<h2 className="h5 m-0">In coda</h2>
+		<aside className="pannello-coda d-flex flex-column gap-4 px-3 pt-4 overflow-y-auto">
+			<header className="d-flex align-items-center gap-3">
 				<button
 					type="button"
 					className="btn btn-link p-0 text-white"
-					onClick={onChiudi}
+					onClick={onToggle}
 					aria-label="Chiudi la coda"
+					aria-pressed={true}
 				>
-					<FaTimes />
+					<LuPanelRightClose />
 				</button>
+				<h2 className="h5 m-0">In coda</h2>
 			</header>
 
 			{corrente && (
-				<section>
+				<section className="coda-sezione rounded-3 p-3">
 					<h3 className="coda-titolo h6">In ascolto</h3>
 					<div className="corrente d-flex align-items-center gap-2">
 						<img
@@ -105,7 +127,7 @@ export default function PannelloCoda({ onChiudi }: { onChiudi: () => void }) {
 				</section>
 			)}
 
-			<section>
+			<section className="coda-sezione rounded-3 p-3">
 				<h3 className="coda-titolo h6">Prossimi in coda</h3>
 				{prossimi.length === 0 ? (
 					<p className="coda-secondario small m-0">Nessun altro brano in coda.</p>
@@ -116,13 +138,22 @@ export default function PannelloCoda({ onChiudi }: { onChiudi: () => void }) {
 								<li key={`${brano.id}-${i}`}>
 									<button
 										type="button"
-										className="coda-traccia d-flex flex-column w-100 border-0 bg-transparent rounded-2 px-2 py-1 text-start"
+										className="coda-traccia d-flex align-items-center gap-2 w-100 border-0 bg-transparent rounded-2 px-2 py-1 text-start"
 										onClick={() => dispatch(vaiA(i))}
 									>
-										<span className="text-truncate">{brano.title}</span>
-										<small className="coda-secondario d-block text-truncate">
-											{brano.artist.name}
-										</small>
+										<img
+											className="rounded object-fit-cover flex-shrink-0"
+											src={brano.album.cover_medium}
+											alt=""
+											width={36}
+											height={36}
+										/>
+										<span className="text-truncate">
+											<span className="d-block text-truncate">{brano.title}</span>
+											<small className="coda-secondario d-block text-truncate">
+												{brano.artist.name}
+											</small>
+										</span>
 									</button>
 								</li>
 							))}
@@ -130,7 +161,7 @@ export default function PannelloCoda({ onChiudi }: { onChiudi: () => void }) {
 						{prossimi.length > PROSSIMI_VISIBILI && (
 							<button
 								type="button"
-								className="btn btn-link p-0 mt-2 small"
+								className="pillola d-inline-flex rounded-pill border-0 px-3 py-1 mt-2"
 								onClick={() => setEspansa(!espansa)}
 								aria-expanded={espansa}
 							>
@@ -144,7 +175,7 @@ export default function PannelloCoda({ onChiudi }: { onChiudi: () => void }) {
 			{corrente && <InfoArtista nome={corrente.artist.name} />}
 
 			{settimana && (
-				<section>
+				<section className="coda-sezione rounded-3 p-3">
 					<h3 className="coda-titolo h6">Artista della settimana</h3>
 					<Link to={linkArtista(settimana.artista.name)} className="fw-bold d-block">
 						{settimana.artista.name}

@@ -6,8 +6,10 @@ export function SkeletonCard() {
 			<div className="track-copertina">
 				<span className="placeholder d-block w-100 rounded-2" />
 			</div>
-			<span className="placeholder d-block col-9 mb-1" />
-			<span className="placeholder d-block col-6" />
+			<div className="track-testo">
+				<span className="placeholder d-block col-9 mb-1" />
+				<span className="placeholder d-block col-6" />
+			</div>
 		</div>
 	);
 }

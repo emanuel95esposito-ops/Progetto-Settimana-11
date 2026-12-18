@@ -4,6 +4,8 @@ import type { Track } from '../types/deezer';
 import TrackCard from './TrackCard';
 
 interface Props {
+	// Serve alle card della home per scorrere fino alla riga del genere.
+	id?: string;
 	titolo: string;
 	brani: Track[];
 }
@@ -11,7 +13,7 @@ interface Props {
 const classeFreccia =
 	'freccia position-absolute top-50 translate-middle-y rounded-circle border-0 p-2 d-none d-md-flex align-items-center justify-content-center';
 
-export default function RigaBrani({ titolo, brani }: Props) {
+export default function RigaBrani({ id, titolo, brani }: Props) {
 	const rigaRef = useRef<HTMLDivElement>(null);
 	const [puoiSinistra, setPuoiSinistra] = useState(false);
 	const [puoiDestra, setPuoiDestra] = useState(false);
@@ -44,7 +46,7 @@ export default function RigaBrani({ titolo, brani }: Props) {
 	};
 
 	return (
-		<section className="riga-brani">
+		<section id={id} className="riga-brani">
 			<h2>{titolo}</h2>
 			<div className="riga-contenitore position-relative">
 				<div
@@ -56,6 +58,12 @@ export default function RigaBrani({ titolo, brani }: Props) {
 						<TrackCard key={brano.id} brano={brano} brani={brani} indice={i} />
 					))}
 				</div>
+				{puoiSinistra && (
+					<div className="riga-sfuma sinistra position-absolute top-0 start-0 h-100" aria-hidden="true" />
+				)}
+				{puoiDestra && (
+					<div className="riga-sfuma destra position-absolute top-0 end-0 h-100" aria-hidden="true" />
+				)}
 				{puoiSinistra && (
 					<button
 						type="button"

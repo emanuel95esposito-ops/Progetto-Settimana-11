@@ -1,3 +1,4 @@
+import CardArtista from '../components/CardArtista';
 import TrackCard from '../components/TrackCard';
 import { formattaDurataTotale } from '../components/formatta';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
@@ -11,6 +12,7 @@ import { playQueue } from '../redux/playerSlice';
 export default function Liked() {
 	const dispatch = useAppDispatch();
 	const preferiti = useAppSelector((s) => s.liked);
+	const artisti = useAppSelector((s) => s.artistiPreferiti);
 	const numero = useAppSelector(selezionaNumeroPreferiti);
 	const durata = useAppSelector(selezionaDurataTotale);
 
@@ -42,12 +44,31 @@ export default function Liked() {
 					</button>
 				</div>
 			</div>
-			{numero === 0 && <p>Nessun preferito: premi il cuore su un brano per aggiungerlo.</p>}
-			<div className="griglia-brani d-flex flex-wrap gap-3">
-				{preferiti.map((brano, i) => (
-					<TrackCard key={brano.id} brano={brano} brani={preferiti} indice={i} />
-				))}
-			</div>
+			<section className="mb-4">
+				<h2>Brani</h2>
+				{numero === 0 && <p>Nessun preferito: premi il cuore su un brano per aggiungerlo.</p>}
+				<div className="griglia-brani d-flex flex-wrap gap-3">
+					{preferiti.map((brano, i) => (
+						<TrackCard key={brano.id} brano={brano} brani={preferiti} indice={i} />
+					))}
+				</div>
+			</section>
+			{/* Con la lista vuota la sezione resta, con una riga che dice come
+			    riempirla: altrimenti non si scoprirebbe che gli artisti si possono
+			    salvare. */}
+			<section>
+				<h2>Artisti</h2>
+				{artisti.length === 0 && (
+					<p className="artisti-vuoto">
+						Nessun artista preferito: premi il cuore nella pagina di un artista.
+					</p>
+				)}
+				<div className="griglia-brani d-flex flex-wrap gap-3">
+					{artisti.map((artista) => (
+						<CardArtista key={artista.id} artista={artista} />
+					))}
+				</div>
+			</section>
 		</>
 	);
 }

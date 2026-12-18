@@ -4,8 +4,14 @@ import type { Artist, Track } from '../types/deezer';
 const artista = (id: number): Artist => ({
 	id,
 	name: `Artista ${id}`,
-	picture_medium: `https://esempio.test/artista/${id}.jpg`,
+	link: `https://esempio.test/artista/${id}`,
+	picture: `https://esempio.test/artista/${id}/foto.jpg`,
+	picture_small: `https://esempio.test/artista/${id}/foto-small.jpg`,
+	picture_medium: `https://esempio.test/artista/${id}/foto-medium.jpg`,
+	picture_big: `https://esempio.test/artista/${id}/foto-big.jpg`,
+	picture_xl: `https://esempio.test/artista/${id}/foto-xl.jpg`,
 	tracklist: `https://esempio.test/artista/${id}/top`,
+	type: 'artist',
 });
 
 const brano = (id: number, idArtista: number, rank = 0): Track => ({
@@ -57,3 +63,4 @@ describe('artistaDellaSettimana', () => {
 		expect(artistaDellaSettimana([])).toBeNull();
 	});
 });
+

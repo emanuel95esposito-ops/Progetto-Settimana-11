@@ -29,17 +29,11 @@ export default function BiografiaArtista({ nome }: Props) {
 	if (esito?.nome !== nome) {
 		return (
 			<div
-				className="biografia d-flex flex-wrap gap-3 mb-4 placeholder-glow"
+				className="biografia biografia-con-foto mb-4 placeholder-glow"
 				role="status"
 				aria-label="Caricamento"
 			>
-				<span className="placeholder rounded-3 biografia-immagine" />
-				<div className="flex-grow-1">
-					<span className="placeholder d-block col-4 mb-2" />
-					<span className="placeholder d-block col-12 mb-1" />
-					<span className="placeholder d-block col-12 mb-1" />
-					<span className="placeholder d-block col-8" />
-				</div>
+				<span className="placeholder d-block w-100 h-100 rounded-3" />
 			</div>
 		);
 	}
@@ -48,20 +42,29 @@ export default function BiografiaArtista({ nome }: Props) {
 	if (!biografia) return null;
 
 	return (
-		<section className="biografia d-flex flex-wrap gap-3 mb-4">
+		<section
+			className={`biografia position-relative overflow-hidden rounded-3 mb-4${
+				biografia.immagine ? ' biografia-con-foto' : ''
+			}`}
+		>
 			{biografia.immagine && (
-				<img
-					className="biografia-immagine object-fit-cover rounded-3"
-					src={biografia.immagine}
-					alt={`Foto di ${biografia.titolo}`}
-				/>
+				<>
+					<img
+						className="position-absolute top-0 start-0 w-100 h-100 object-fit-cover"
+						src={biografia.immagine}
+						alt={`Foto di ${biografia.titolo}`}
+					/>
+					<div className="biografia-sfuma position-absolute top-0 start-0 w-100 h-100" />
+				</>
 			)}
-			<div className="flex-grow-1">
+			<div className="biografia-testo position-relative h-100 d-flex flex-column px-3">
 				{biografia.descrizione && (
-					<p className="biografia-secondario mb-2">{biografia.descrizione}</p>
+					<p className="biografia-secondario text-truncate mb-2">
+						{biografia.descrizione}
+					</p>
 				)}
-				<p className="mb-2">{biografia.estratto}</p>
-				<small className="biografia-secondario">
+				<p className="biografia-estratto mb-2">{biografia.estratto}</p>
+				<small className="biografia-secondario mt-auto pb-2">
 					<a href={biografia.url} target="_blank" rel="noreferrer">
 						Da Wikipedia, CC BY-SA
 					</a>

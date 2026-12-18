@@ -1,12 +1,34 @@
 import { useEffect, useState } from 'react';
+import { FaHeart, FaRegHeart } from 'react-icons/fa';
 import { useParams } from 'react-router';
 import { cercaBrani } from '../api';
 import BiografiaArtista from '../components/BiografiaArtista';
 import DiscografiaArtista from '../components/DiscografiaArtista';
 import PopolariArtista from '../components/PopolariArtista';
 import { SkeletonBrani } from '../components/Skeleton';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { aggiungiArtista, togliArtista } from '../redux/artistiPreferitiSlice';
 import TrackCard from '../components/TrackCard';
-import type { Track } from '../types/deezer';
+import type { Artist as ArtistaTipo, Track } from '../types/deezer';
+
+// Cuore accanto al nome: l'oggetto artista arriva dai brani trovati, gia'
+// completo di foto, cosi' la pagina dei preferiti non rifa' chiamate.
+function CuoreArtista({ artista }: { artista: ArtistaTipo }) {
+	const dispatch = useAppDispatch();
+	const piace = useAppSelector((s) => s.artistiPreferiti.some((a) => a.id === artista.id));
+
+	return (
+		<button
+			type="button"
+			className={`track-cuore border-0 bg-transparent fs-4${piace ? ' attivo' : ''}`}
+			onClick={() => dispatch(piace ? togliArtista(artista.id) : aggiungiArtista(artista))}
+			aria-label={piace ? 'Togli dagli artisti preferiti' : 'Aggiungi agli artisti preferiti'}
+			aria-pressed={piace}
+		>
+			{piace ? <FaHeart /> : <FaRegHeart />}
+		</button>
+	);
+}
 
 export default function Artist() {
 	const { nome = '' } = useParams();
@@ -40,12 +62,16 @@ export default function Artist() {
 	const brani = caricamento ? null : esito.brani;
 	const errore = caricamento ? null : esito.errore;
 	// La rotta porta il nome, non l'id: l'id si legge dai brani trovati.
-	const idArtista = brani?.[0]?.artist.id;
+	const artista = brani?.[0]?.artist;
+	const idArtista = artista?.id;
 
 	return (
 		<>
 			<div className="intestazione-pagina d-flex flex-wrap align-items-center justify-content-between mb-4">
-				<h1 className="m-0">{nome}</h1>
+				<div className="d-flex align-items-center gap-3">
+					<h1 className="m-0">{nome}</h1>
+					{artista && <CuoreArtista artista={artista} />}
+				</div>
 			</div>
 			<BiografiaArtista nome={nome} />
 			{idArtista !== undefined && (
@@ -57,11 +83,16 @@ export default function Artist() {
 			{errore && <p role="alert">{errore}</p>}
 			{caricamento && <SkeletonBrani />}
 			{brani?.length === 0 && <p>Nessun brano trovato per questo artista.</p>}
-			<div className="griglia-brani d-flex flex-wrap gap-3">
-				{brani?.map((brano, i) => (
-					<TrackCard key={brano.id} brano={brano} brani={brani} indice={i} />
-				))}
-			</div>
+			{brani && brani.length > 0 && (
+				<section>
+					<h2>Altri brani</h2>
+					<div className="griglia-brani d-flex flex-wrap gap-3">
+						{brani.map((brano, i) => (
+							<TrackCard key={brano.id} brano={brano} brani={brani} indice={i} />
+						))}
+					</div>
+				</section>
+			)}
 		</>
 	);
 }

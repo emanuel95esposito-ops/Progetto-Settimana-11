@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router';
 import {
 	FaBackward,
 	FaForward,
-	FaListUl,
 	FaPause,
 	FaPlay,
 	FaRandom,
@@ -23,12 +22,12 @@ import { precedente, successivo } from '../redux/queueSlice';
 import { cercaBrano } from '../api';
 import { formattaDurata } from './formatta';
 
-interface Props {
-	codaAperta: boolean;
-	onToggleCoda: () => void;
-}
+// Quanta parte della barra e' piena, in percentuale. Con durata 0 (brano non
+// ancora caricato) il rapporto non esiste: la barra resta vuota.
+const riempimento = (valore: number, massimo: number) =>
+	massimo > 0 ? Math.min(100, (valore / massimo) * 100) : 0;
 
-const Player = ({ codaAperta, onToggleCoda }: Props) => {
+const Player = () => {
 	const audioRef = useRef<HTMLAudioElement>(null);
 	// Il player sta accanto alla sidebar, ma dove la sidebar non c'e' parte
 	// dal bordo: il Player vive fuori dalle rotte e la deve leggere da se'.
@@ -220,7 +219,8 @@ const Player = ({ codaAperta, onToggleCoda }: Props) => {
 					</small>
 					<input
 						type="range"
-						className="form-range"
+						className={`barra flex-grow-1${inRiproduzione ? ' suona' : ''}`}
+						style={{ backgroundSize: `${riempimento(progresso, durata)}% 4px, 100% 4px` }}
 						min={0}
 						max={durata}
 						step={0.1}
@@ -237,8 +237,11 @@ const Player = ({ codaAperta, onToggleCoda }: Props) => {
 			<div className="player-lato d-flex align-items-center justify-content-end gap-3">
 				<input
 					type="range"
-					className="form-range flex-shrink-0 d-none d-xl-block"
-					style={{ width: 110 }}
+					className="barra flex-shrink-0 d-none d-xl-block"
+					style={{
+						width: 110,
+						backgroundSize: `${riempimento(volume, 1)}% 4px, 100% 4px`,
+					}}
 					min={0}
 					max={1}
 					step={0.05}
@@ -247,15 +250,6 @@ const Player = ({ codaAperta, onToggleCoda }: Props) => {
 					aria-label="Volume"
 				/>
 
-				<button
-					type="button"
-					className="btn btn-link p-0 text-white"
-					onClick={onToggleCoda}
-					aria-label="Mostra la coda"
-					aria-pressed={codaAperta}
-				>
-					<FaListUl />
-				</button>
 			</div>
 		</footer>
 	);
