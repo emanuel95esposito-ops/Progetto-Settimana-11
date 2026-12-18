@@ -152,6 +152,23 @@ body {
 	}
 }
 
+.riga-contenitore {
+	.freccia {
+		background-color: color-mix(in srgb, var(--bg-sidebar) 70%, transparent);
+		color: var(--text-primary);
+		opacity: 0;
+		transition: opacity 0.2s;
+
+		&:focus-visible {
+			opacity: 1;
+		}
+	}
+
+	&:hover .freccia {
+		opacity: 1;
+	}
+}
+
 .intestazione-pagina {
 	gap: 12px;
 
