@@ -19,33 +19,39 @@ export default function TrackCard({ brano, brani, indice }: Props) {
 	const piace = useAppSelector((s) => s.liked.some((b) => b.id === brano.id));
 
 	return (
-		<article className="track-card">
-			<div className="track-copertina">
-				<img src={brano.album.cover_medium} alt={`Copertina di ${brano.album.title}`} />
+		<article className="track-card flex-shrink-0 rounded-3">
+			<div className="track-copertina position-relative">
+				<img
+					className="d-block w-100 object-fit-cover rounded-2"
+					src={brano.album.cover_medium} alt={`Copertina di ${brano.album.title}`}
+				/>
 				<button
 					type="button"
-					className="track-play"
+					className="track-play position-absolute d-flex align-items-center justify-content-center border-0 rounded-circle"
 					aria-label={`Riproduci ${brano.title}`}
 					onClick={() => dispatch(playQueue({ brani, indice }))}
 				>
 					<FaPlay />
 				</button>
 			</div>
-			<h3 className="track-titolo">{brano.title}</h3>
+			<h3 className="track-titolo mb-1 fs-6 fw-bold text-truncate">{brano.title}</h3>
 			<Link
-				className="track-link"
+				className="track-link d-block small text-truncate"
 				to={`/artista/${encodeURIComponent(brano.artist.name)}`}
 			>
 				{brano.artist.name}
 			</Link>
-			<Link className="track-link" to={`/album/${brano.album.id}`}>
+			<Link
+				className="track-link d-block small text-truncate"
+				to={`/album/${brano.album.id}`}
+			>
 				{brano.album.title}
 			</Link>
-			<div className="track-piede">
+			<div className="track-piede d-flex align-items-center justify-content-between mt-2 small">
 				<span>{formattaDurata(brano.duration)}</span>
 				<button
 					type="button"
-					className={piace ? 'track-cuore attivo' : 'track-cuore'}
+					className={`track-cuore border-0 bg-transparent${piace ? ' attivo' : ''}`}
 					aria-label={piace ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'}
 					aria-pressed={piace}
 					onClick={() => dispatch(piace ? togli(brano.id) : aggiungi(brano))}

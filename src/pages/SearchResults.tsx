@@ -32,11 +32,15 @@ export default function SearchResults() {
 
 	return (
 		<>
-			<div className="intestazione-pagina">
-				<h1>Risultati per “{q}”</h1>
-				<label className="ordinamento">
+			<div className="intestazione-pagina d-flex flex-wrap align-items-center justify-content-between mb-4">
+				<h1 className="m-0">Risultati per “{q}”</h1>
+				<label className="ordinamento d-flex align-items-center gap-2">
 					Ordina per
-					<select value={ordine} onChange={(e) => setOrdine(e.target.value as Ordine)}>
+					<select
+						className="py-1 px-2 border-0 rounded-1"
+						value={ordine}
+						onChange={(e) => setOrdine(e.target.value as Ordine)}
+					>
 						<option value="rilevanza">Rilevanza</option>
 						<option value="titolo">Titolo</option>
 						<option value="durata">Durata</option>
@@ -48,7 +52,7 @@ export default function SearchResults() {
 			{stato === 'ok' && ordinati.length === 0 && (
 				<p>Nessun risultato per “{q}”.</p>
 			)}
-			<div className="griglia-brani">
+			<div className="griglia-brani d-flex flex-wrap gap-3">
 				{ordinati.map((brano, i) => (
 					<TrackCard key={brano.id} brano={brano} brani={ordinati} indice={i} />
 				))}

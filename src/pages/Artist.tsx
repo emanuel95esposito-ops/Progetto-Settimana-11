@@ -38,13 +38,13 @@ export default function Artist() {
 
 	return (
 		<>
-			<div className="intestazione-pagina">
-				<h1>{nome}</h1>
+			<div className="intestazione-pagina d-flex flex-wrap align-items-center justify-content-between mb-4">
+				<h1 className="m-0">{nome}</h1>
 			</div>
 			{errore && <p role="alert">{errore}</p>}
 			{caricamento && <p>Caricamento…</p>}
 			{brani?.length === 0 && <p>Nessun brano trovato per questo artista.</p>}
-			<div className="griglia-brani">
+			<div className="griglia-brani d-flex flex-wrap gap-3">
 				{brani?.map((brano, i) => (
 					<TrackCard key={brano.id} brano={brano} brani={brani} indice={i} />
 				))}

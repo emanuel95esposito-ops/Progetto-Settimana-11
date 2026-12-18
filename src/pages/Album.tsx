@@ -54,13 +54,13 @@ export default function Album() {
 
 	return (
 		<>
-			<div className="intestazione-pagina">
+			<div className="intestazione-pagina d-flex flex-wrap align-items-center justify-content-between mb-4">
 				<div>
-					<h1>{album.title}</h1>
-					<p className="sottotitolo">{album.artist.name}</p>
+					<h1 className="m-0">{album.title}</h1>
+					<p className="sottotitolo mt-1 mb-0">{album.artist.name}</p>
 				</div>
 			</div>
-			<div className="griglia-brani">
+			<div className="griglia-brani d-flex flex-wrap gap-3">
 				{brani.map((brano, i) => (
 					<TrackCard key={brano.id} brano={brano} brani={brani} indice={i} />
 				))}
