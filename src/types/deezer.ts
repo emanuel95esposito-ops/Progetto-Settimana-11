@@ -32,3 +32,14 @@ export interface Track {
 export interface SearchResponse {
 	data: Track[];
 }
+
+// Risposta di album/<id>. I brani dentro `tracks` arrivano con artista e album
+// incompleti (senza copertina ne' foto): deezerApi li completa con i dati
+// dell'album, cosi' qui sono gia' dei Track veri e passano a playQueue.
+export interface AlbumDettaglio extends Album {
+	artist: Artist;
+	release_date: string;
+	nb_tracks: number;
+	duration: number;
+	tracks: { data: Track[] };
+}

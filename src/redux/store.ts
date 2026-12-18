@@ -4,6 +4,7 @@ import likedReducer from './likedSlice';
 import playerReducer from './playerSlice';
 import queueReducer from './queueSlice';
 import recentReducer from './recentSlice';
+import { deezerApi } from './deezerApi';
 import { loadState, saveState } from './persistenza';
 
 export const store = configureStore({
@@ -13,7 +14,9 @@ export const store = configureStore({
 		player: playerReducer,
 		queue: queueReducer,
 		recent: recentReducer,
+		[deezerApi.reducerPath]: deezerApi.reducer,
 	},
+	middleware: (getDefault) => getDefault().concat(deezerApi.middleware),
 	preloadedState: loadState(),
 });
 
