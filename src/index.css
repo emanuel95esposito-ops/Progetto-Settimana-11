@@ -19,3 +19,85 @@ body {
 	color: var(--text-primary);
 	font-family: system-ui, sans-serif;
 }
+
+/* Sidebar nera a larghezza fissa. Il contenuto scorre da solo, la sidebar no. */
+@media (min-width: 936px) {
+	.layout {
+		display: flex;
+		min-height: 100vh;
+	}
+
+	.sidebar {
+		width: 240px;
+		flex-shrink: 0;
+		position: sticky;
+		top: 0;
+		height: 100vh;
+		background-color: var(--bg-sidebar);
+		padding: 24px 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+
+	.contenuto {
+		flex: 1;
+		min-width: 0;
+		padding: 24px 32px;
+	}
+}
+
+.sidebar-logo {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: var(--text-primary);
+	text-decoration: none;
+}
+
+.sidebar-logo svg {
+	color: var(--accent);
+}
+
+.sidebar-ricerca {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	border-radius: 500px;
+	background-color: var(--bg-elev-hover);
+	color: var(--text-secondary);
+}
+
+.sidebar-ricerca input {
+	flex: 1;
+	min-width: 0;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: var(--text-primary);
+}
+
+.sidebar-nav {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.sidebar-nav a {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 12px;
+	border-radius: 6px;
+	color: var(--text-secondary);
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.sidebar-nav a:hover,
+.sidebar-nav a.active {
+	color: var(--text-primary);
+}
