@@ -12,6 +12,7 @@ import {
 import Offcanvas from 'react-bootstrap/Offcanvas';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import {
+	aggiornaAnteprima,
 	alternaCasuale,
 	alternaRipeti,
 	impostaProgresso,
@@ -20,6 +21,7 @@ import {
 	riproduci,
 } from '../redux/playerSlice';
 import { precedente, successivo } from '../redux/queueSlice';
+import { cercaBrano } from '../api';
 import { formattaDurata } from './formatta';
 
 const Player = () => {
@@ -80,7 +82,29 @@ const Player = () => {
 		return () => document.removeEventListener('keydown', gestisci);
 	}, [haBrano, inRiproduzione, dispatch]);
 
-	if (!branoCorrente) return null;
+	// Un'anteprima scaduta fa fallire il caricamento: si richiede il brano
+	// all'API, che risponde con un indirizzo nuovo. Una volta sola per brano,
+	// altrimenti un errore vero manderebbe in giostra le richieste.
+	const idGiaRiprovato = useRef<string | null>(null);
+	const recuperaAnteprima = async () => {
+		if (!branoCorrente) return;
+		const id = String(branoCorrente.id);
+		if (idGiaRiprovato.current === id) return;
+		idGiaRiprovato.current = id;
+		// Il fallimento ha gia' riportato lo stato in pausa: se si stava
+		// tentando di suonare, con l'indirizzo nuovo si riprende da dove si
+		// era rimasti.
+		const dovevaSuonare = inRiproduzione;
+		try {
+			const fresco = await cercaBrano(id);
+			if (fresco.preview) {
+				dispatch(aggiornaAnteprima(fresco.preview));
+				if (dovevaSuonare) dispatch(riproduci());
+			}
+		} catch {
+			// Il brano resta senza anteprima: il player non ha altro da fare.
+		}
+	};
 
 	const vaiA = (secondi: number) => {
 		if (audioRef.current) audioRef.current.currentTime = secondi;
@@ -93,31 +117,41 @@ const Player = () => {
 		>
 			<audio
 				ref={audioRef}
-				src={branoCorrente.preview}
+				src={branoCorrente?.preview}
 				onTimeUpdate={(e) =>
 					dispatch(impostaProgresso(e.currentTarget.currentTime))
 				}
 				onLoadedMetadata={(e) => setDurata(e.currentTarget.duration)}
 				onEnded={() => dispatch(successivo())}
+				onError={recuperaAnteprima}
 			/>
 
-			<Link
-				to={`/brano/${branoCorrente.id}`}
-				className="player-brano d-flex align-items-center gap-3 flex-shrink-0"
-			>
-				<img
-					src={branoCorrente.album.cover_medium}
-					alt=""
-					width={56}
-					height={56}
-				/>
-				<div style={{ width: 180 }}>
-					<div className="text-truncate">{branoCorrente.title}</div>
-					<small style={{ color: 'var(--text-secondary)' }}>
-						{branoCorrente.artist.name}
+			{branoCorrente ? (
+				<Link
+					to={`/brano/${branoCorrente.id}`}
+					className="player-brano d-flex align-items-center gap-3 flex-shrink-0"
+				>
+					<img
+						src={branoCorrente.album.cover_medium}
+						alt=""
+						width={56}
+						height={56}
+					/>
+					<div style={{ width: 180 }}>
+						<div className="text-truncate">{branoCorrente.title}</div>
+						<small style={{ color: 'var(--text-secondary)' }}>
+							{branoCorrente.artist.name}
+						</small>
+					</div>
+				</Link>
+			) : (
+				<div className="player-brano d-flex align-items-center gap-3 flex-shrink-0">
+					<div className="player-copertina-vuota" />
+					<small style={{ width: 180, color: 'var(--text-secondary)' }}>
+						Nessun brano in riproduzione
 					</small>
 				</div>
-			</Link>
+			)}
 
 			<div className="d-flex flex-column align-items-center flex-grow-1 gap-1">
 				<div className="d-flex align-items-center gap-3">
@@ -127,6 +161,7 @@ const Player = () => {
 						style={{ color: casuale ? 'var(--accent)' : 'var(--text-secondary)' }}
 						onClick={() => dispatch(alternaCasuale())}
 						aria-label="Riproduzione casuale"
+						disabled={!haBrano}
 					>
 						<FaRandom />
 					</button>
@@ -135,6 +170,7 @@ const Player = () => {
 						className="btn btn-link p-0 text-white d-none d-sm-flex"
 						onClick={() => dispatch(precedente())}
 						aria-label="Brano precedente"
+						disabled={!haBrano}
 					>
 						<FaBackward />
 					</button>
@@ -146,6 +182,7 @@ const Player = () => {
 							dispatch(inRiproduzione ? pausa() : riproduci())
 						}
 						aria-label={inRiproduzione ? 'Pausa' : 'Riproduci'}
+						disabled={!haBrano}
 					>
 						{inRiproduzione ? <FaPause /> : <FaPlay />}
 					</button>
@@ -154,6 +191,7 @@ const Player = () => {
 						className="btn btn-link p-0 text-white d-none d-sm-flex"
 						onClick={() => dispatch(successivo())}
 						aria-label="Brano successivo"
+						disabled={!haBrano}
 					>
 						<FaForward />
 					</button>
@@ -163,6 +201,7 @@ const Player = () => {
 						style={{ color: ripeti ? 'var(--accent)' : 'var(--text-secondary)' }}
 						onClick={() => dispatch(alternaRipeti())}
 						aria-label="Ripeti"
+						disabled={!haBrano}
 					>
 						<FaRedo />
 					</button>
@@ -183,31 +222,33 @@ const Player = () => {
 						aria-label="Avanzamento"
 					/>
 					<small style={{ color: 'var(--text-secondary)' }}>
-						{formattaDurata(Math.floor(durata))}
+						{formattaDurata(haBrano ? Math.floor(durata) : 0)}
 					</small>
 				</div>
 			</div>
 
-			<input
-				type="range"
-				className="form-range flex-shrink-0 d-none d-xl-block"
-				style={{ width: 110 }}
-				min={0}
-				max={1}
-				step={0.05}
-				value={volume}
-				onChange={(e) => dispatch(impostaVolume(Number(e.target.value)))}
-				aria-label="Volume"
-			/>
+			<div className="player-lato d-flex align-items-center justify-content-end gap-3">
+				<input
+					type="range"
+					className="form-range flex-shrink-0 d-none d-xl-block"
+					style={{ width: 110 }}
+					min={0}
+					max={1}
+					step={0.05}
+					value={volume}
+					onChange={(e) => dispatch(impostaVolume(Number(e.target.value)))}
+					aria-label="Volume"
+				/>
 
-			<button
-				type="button"
-				className="btn btn-link p-0 text-white"
-				onClick={() => setCodaAperta(true)}
-				aria-label="Mostra la coda"
-			>
-				<FaListUl />
-			</button>
+				<button
+					type="button"
+					className="btn btn-link p-0 text-white"
+					onClick={() => setCodaAperta(true)}
+					aria-label="Mostra la coda"
+				>
+					<FaListUl />
+				</button>
+			</div>
 
 			<Offcanvas
 				show={codaAperta}

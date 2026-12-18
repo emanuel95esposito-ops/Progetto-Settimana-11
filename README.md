@@ -16,7 +16,11 @@ gestito da Redux Toolkit e i brani presi dal proxy Deezer di Strive School.
 - Ordinamento dei risultati per rilevanza, titolo o durata
 - Preferiti gestiti nello stato e conservati fra una visita e l'altra
 - Pagine dedicate all'artista e all'album
+- Il player resta in basso dalla prima schermata, con il primo brano gia'
+  caricato e fermo
 - Pagina 404 per gli indirizzi inesistenti
+- Tre test con Vitest: la formattazione delle durate, il reducer dei
+  preferiti e il rendering di una card
 - Sidebar che sotto i 936 px lascia il posto a una barra in alto
 
 ### Extra
@@ -116,6 +120,7 @@ Per la build di produzione e i controlli:
 ```
 npm run build
 npm run lint
+npm test
 ```
 
 ## Versioni

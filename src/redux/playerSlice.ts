@@ -25,6 +25,9 @@ const initialState: PlayerState = {
 export interface PlayQueuePayload {
 	brani: Track[];
 	indice: number;
+	// Con false il brano si carica nel player senza partire: serve all'avvio,
+	// dove il player mostra gia' qualcosa ma nessuno ha ancora premuto play.
+	avvia?: boolean;
 }
 
 const playerSlice = createSlice({
@@ -34,7 +37,8 @@ const playerSlice = createSlice({
 		playQueue: (state, action: PayloadAction<PlayQueuePayload>) => {
 			const { brani, indice } = action.payload;
 			state.branoCorrente = brani[indice] ?? null;
-			state.inRiproduzione = state.branoCorrente !== null;
+			state.inRiproduzione =
+				state.branoCorrente !== null && action.payload.avvia !== false;
 			state.progresso = 0;
 		},
 		riproduci: (state) => {
@@ -42,6 +46,17 @@ const playerSlice = createSlice({
 		},
 		pausa: (state) => {
 			state.inRiproduzione = false;
+		},
+		// Gli indirizzi delle anteprime Deezer scadono: quelli salvati fra i
+		// recenti smettono di funzionare dopo qualche ora. Quando l'audio li
+		// rifiuta si richiede il brano all'API e si sostituisce l'indirizzo.
+		aggiornaAnteprima: (state, action: PayloadAction<string>) => {
+			if (state.branoCorrente) {
+				state.branoCorrente = {
+					...state.branoCorrente,
+					preview: action.payload,
+				};
+			}
 		},
 		impostaVolume: (state, action: PayloadAction<number>) => {
 			// Il volume dell'elemento audio accetta solo valori da 0 a 1.
@@ -61,6 +76,7 @@ const playerSlice = createSlice({
 
 export const {
 	playQueue,
+	aggiornaAnteprima,
 	riproduci,
 	pausa,
 	impostaVolume,
