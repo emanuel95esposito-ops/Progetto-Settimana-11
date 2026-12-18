@@ -217,6 +217,21 @@ body {
 	color: var(--text-primary);
 }
 
+.coda {
+	background-color: var(--bg-elev);
+	color: var(--text-primary);
+
+	.list-group-item {
+		background-color: transparent;
+		color: var(--text-secondary);
+		border-color: var(--bg-elev-hover);
+
+		&.corrente {
+			color: var(--accent);
+		}
+	}
+}
+
 .player {
 	background-color: var(--bg-player);
 	border-top: 1px solid var(--bg-elev-hover);
