@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
+import { SkeletonBrani } from '../components/Skeleton';
 import TrackCard from '../components/TrackCard';
 import type { Album as AlbumTipo, Artist, Track } from '../types/deezer';
 
@@ -38,7 +39,7 @@ export default function Album() {
 		return () => controller.abort();
 	}, [id]);
 
-	if (esito?.id !== id) return <p>Caricamento…</p>;
+	if (esito?.id !== id) return <SkeletonBrani />;
 	if (esito.errore) return <p role="alert">{esito.errore}</p>;
 	const album = esito.album!;
 

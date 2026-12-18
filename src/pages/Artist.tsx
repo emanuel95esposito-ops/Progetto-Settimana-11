@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { cercaBrani } from '../api';
+import { SkeletonBrani } from '../components/Skeleton';
 import TrackCard from '../components/TrackCard';
 import type { Track } from '../types/deezer';
 
@@ -42,7 +43,7 @@ export default function Artist() {
 				<h1 className="m-0">{nome}</h1>
 			</div>
 			{errore && <p role="alert">{errore}</p>}
-			{caricamento && <p>Caricamento…</p>}
+			{caricamento && <SkeletonBrani />}
 			{brani?.length === 0 && <p>Nessun brano trovato per questo artista.</p>}
 			<div className="griglia-brani d-flex flex-wrap gap-3">
 				{brani?.map((brano, i) => (

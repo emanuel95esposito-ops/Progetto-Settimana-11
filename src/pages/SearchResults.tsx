@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { SkeletonBrani } from '../components/Skeleton';
 import TrackCard from '../components/TrackCard';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { searchSongs } from '../redux/searchSlice';
@@ -47,13 +48,13 @@ export default function SearchResults() {
 					</select>
 				</label>
 			</div>
-			{stato === 'in corso' && <p>Caricamento…</p>}
+			{stato === 'in corso' && <SkeletonBrani />}
 			{stato === 'errore' && <p role="alert">{errore}</p>}
 			{stato === 'ok' && ordinati.length === 0 && (
 				<p>Nessun risultato per “{q}”.</p>
 			)}
 			<div className="griglia-brani d-flex flex-wrap gap-3">
-				{ordinati.map((brano, i) => (
+				{stato !== 'in corso' && ordinati.map((brano, i) => (
 					<TrackCard key={brano.id} brano={brano} brani={ordinati} indice={i} />
 				))}
 			</div>

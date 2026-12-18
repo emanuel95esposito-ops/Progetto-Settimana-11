@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { cercaBrani } from '../api';
 import RigaBrani from '../components/RigaBrani';
+import { SkeletonBrani } from '../components/Skeleton';
 import { useAppSelector } from '../redux/hooks';
 import type { Track } from '../types/deezer';
 
@@ -29,7 +30,16 @@ export default function Home() {
 				<RigaBrani titolo="Ascoltati di recente" brani={recenti} />
 			)}
 			{errore && <p role="alert">{errore}</p>}
-			{!errore && righe.length === 0 && <p>Caricamento…</p>}
+			{!errore && righe.length === 0 && (
+				<>
+					{GENERI.map((g) => (
+						<section key={g} className="riga-brani">
+							<h2>{g}</h2>
+							<SkeletonBrani scorrevole />
+						</section>
+					))}
+				</>
+			)}
 			{righe.map((brani, i) => (
 				<RigaBrani key={GENERI[i]} titolo={GENERI[i]} brani={brani} />
 			))}

@@ -84,7 +84,8 @@ body {
 	.track-copertina {
 		margin-bottom: 12px;
 
-		img {
+		img,
+		.placeholder {
 			aspect-ratio: 1;
 		}
 	}
