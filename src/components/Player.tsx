@@ -48,6 +48,33 @@ const Player = () => {
 		if (audioRef.current) audioRef.current.volume = volume;
 	}, [volume]);
 
+	// Scorciatoie: spazio = riproduci/pausa, frecce = precedente/successivo.
+	// Il listener sta su document e si rinnova a ogni cambio di stato, cosi'
+	// legge sempre il valore attuale di inRiproduzione.
+	const haBrano = branoCorrente !== null;
+	useEffect(() => {
+		if (!haBrano) return;
+		const gestisci = (e: KeyboardEvent) => {
+			const bersaglio = e.target;
+			// Scrivendo nella ricerca (o muovendo uno slider) i tasti sono dell'input.
+			if (bersaglio instanceof HTMLInputElement || bersaglio instanceof HTMLTextAreaElement) return;
+			if (e.ctrlKey || e.metaKey || e.altKey) return;
+			if (e.code === 'Space') {
+				// Su un bottone focalizzato lo spazio lo attiva gia' il browser:
+				// gestirlo anche qui lo farebbe scattare due volte.
+				if (bersaglio instanceof HTMLButtonElement) return;
+				e.preventDefault();
+				dispatch(inRiproduzione ? pausa() : riproduci());
+			} else if (e.code === 'ArrowLeft') {
+				dispatch(precedente());
+			} else if (e.code === 'ArrowRight') {
+				dispatch(successivo());
+			}
+		};
+		document.addEventListener('keydown', gestisci);
+		return () => document.removeEventListener('keydown', gestisci);
+	}, [haBrano, inRiproduzione, dispatch]);
+
 	if (!branoCorrente) return null;
 
 	const vaiA = (secondi: number) => {
