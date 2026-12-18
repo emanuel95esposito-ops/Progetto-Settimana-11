@@ -201,3 +201,15 @@ body {
 .track-cuore.attivo {
 	color: var(--accent);
 }
+
+
+.riga-brani {
+	margin-bottom: 32px;
+}
+
+.riga-scorrevole {
+	display: flex;
+	gap: 16px;
+	overflow-x: auto;
+	padding-bottom: 8px;
+}
