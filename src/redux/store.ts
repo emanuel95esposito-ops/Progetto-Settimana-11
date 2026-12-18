@@ -4,6 +4,7 @@ import likedReducer from './likedSlice';
 import playerReducer from './playerSlice';
 import queueReducer from './queueSlice';
 import recentReducer from './recentSlice';
+import { loadState, saveState } from './persistenza';
 
 export const store = configureStore({
 	reducer: {
@@ -13,7 +14,10 @@ export const store = configureStore({
 		queue: queueReducer,
 		recent: recentReducer,
 	},
+	preloadedState: loadState(),
 });
+
+store.subscribe(() => saveState(store.getState()));
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
