@@ -199,6 +199,15 @@ body {
 	color: var(--text-primary);
 }
 
+.player {
+	background-color: var(--bg-player);
+	border-top: 1px solid var(--bg-elev-hover);
+
+	input[type='range'] {
+		accent-color: var(--text-primary);
+	}
+}
+
 @media (min-width: 936px) {
 	.layout {
 		display: flex;

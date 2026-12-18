@@ -57,11 +57,7 @@ const Player = () => {
 
 	return (
 		<footer
-			className="position-fixed bottom-0 start-0 w-100 d-flex align-items-center gap-3 px-3 py-2 border-top"
-			style={{
-				backgroundColor: 'var(--bg-player)',
-				borderColor: '#282828',
-			}}
+			className="player position-fixed bottom-0 start-0 w-100 d-flex align-items-center gap-3 px-3 py-2"
 		>
 			<audio
 				ref={audioRef}
@@ -90,7 +86,7 @@ const Player = () => {
 				<div className="d-flex align-items-center gap-3">
 					<button
 						type="button"
-						className="btn btn-link p-0"
+						className="btn btn-link p-0 d-none d-lg-flex"
 						style={{ color: casuale ? 'var(--accent)' : 'var(--text-secondary)' }}
 						onClick={() => dispatch(alternaCasuale())}
 						aria-label="Riproduzione casuale"
@@ -99,7 +95,7 @@ const Player = () => {
 					</button>
 					<button
 						type="button"
-						className="btn btn-link p-0 text-white"
+						className="btn btn-link p-0 text-white d-none d-sm-flex"
 						onClick={() => dispatch(precedente())}
 						aria-label="Brano precedente"
 					>
@@ -118,7 +114,7 @@ const Player = () => {
 					</button>
 					<button
 						type="button"
-						className="btn btn-link p-0 text-white"
+						className="btn btn-link p-0 text-white d-none d-sm-flex"
 						onClick={() => dispatch(successivo())}
 						aria-label="Brano successivo"
 					>
@@ -126,7 +122,7 @@ const Player = () => {
 					</button>
 					<button
 						type="button"
-						className="btn btn-link p-0"
+						className="btn btn-link p-0 d-none d-lg-flex"
 						style={{ color: ripeti ? 'var(--accent)' : 'var(--text-secondary)' }}
 						onClick={() => dispatch(alternaRipeti())}
 						aria-label="Ripeti"
@@ -135,7 +131,7 @@ const Player = () => {
 					</button>
 				</div>
 
-				<div className="d-flex align-items-center gap-2 w-100">
+				<div className="d-none d-md-flex align-items-center gap-2 w-100">
 					<small style={{ color: 'var(--text-secondary)' }}>
 						{formattaDurata(Math.floor(progresso))}
 					</small>
@@ -157,7 +153,7 @@ const Player = () => {
 
 			<input
 				type="range"
-				className="form-range flex-shrink-0"
+				className="form-range flex-shrink-0 d-none d-xl-block"
 				style={{ width: 110 }}
 				min={0}
 				max={1}
