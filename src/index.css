@@ -1,0 +1,21 @@
+/* La struttura delle variabili viene da EpiTunes, dove funzionava bene.
+   I valori sono quelli di Spotify: canvas quasi nero, card un gradino piu'
+   chiare che schiariscono al passaggio del mouse, verde solo per le azioni. */
+:root {
+	--bg-base: #121212;
+	--bg-sidebar: #000000;
+	--bg-elev: #181818;
+	--bg-elev-hover: #282828;
+	--bg-player: #181818;
+	--text-primary: #ffffff;
+	--text-secondary: #b3b3b3;
+	--accent: #1ed760;
+	--accent-dark: #1db954;
+}
+
+body {
+	margin: 0;
+	background-color: var(--bg-base);
+	color: var(--text-primary);
+	font-family: system-ui, sans-serif;
+}
