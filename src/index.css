@@ -71,10 +71,14 @@ body {
 	width: 180px;
 	padding: 12px;
 	background-color: var(--bg-elev);
-	transition: background-color 0.2s;
+	/* Si animano solo transform e ombra: sono le due proprieta' che il browser
+	   sa comporre senza ricalcolare il layout a ogni fotogramma. */
+	transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
 
 	&:hover {
 		background-color: var(--bg-elev-hover);
+		transform: translateY(-4px);
+		box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
 	}
 
 	.track-copertina {
@@ -236,7 +240,24 @@ body {
 	}
 }
 
+.biografia {
+	.biografia-immagine {
+		width: 160px;
+		height: 160px;
+	}
+
+	.biografia-secondario {
+		color: var(--text-secondary);
+
+		a {
+			color: inherit;
+		}
+	}
+}
+
 .player {
+	left: 0;
+	right: 0;
 	background-color: var(--bg-player);
 	border-top: 1px solid var(--bg-elev-hover);
 
@@ -358,14 +379,11 @@ body {
 		flex: 0 0 var(--player-lato);
 	}
 
-	/* Il testo e' centrato fra i contenuti, che cominciano dopo la sidebar:
-	   per portarlo sotto il tasto di riproduzione, che ora sta al centro
-	   della finestra, si recupera mezza sidebar. Con position e non con un
-	   margine: un margine fisso a destra lascerebbe 'auto' quello a
-	   sinistra, che si prenderebbe tutto lo spazio. */
-	.testo {
-		position: relative;
-		right: calc(var(--sidebar-larghezza) / 2);
+	/* Il player comincia dove finisce la sidebar, come i contenuti: cosi' i
+	   suoi comandi e il testo del brano cadono sulla stessa verticale senza
+	   doverne spostare nessuno dei due. */
+	.player {
+		left: var(--sidebar-larghezza);
 	}
 
 	.contenuto {

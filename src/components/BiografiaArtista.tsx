@@ -1,0 +1,72 @@
+import { useEffect, useState } from 'react';
+import { cercaBiografia } from '../api';
+import type { Biografia } from '../api';
+
+interface Props {
+	nome: string;
+}
+
+export default function BiografiaArtista({ nome }: Props) {
+	// L'esito porta con se' il nome a cui appartiene: se non coincide con quello
+	// ricevuto si e' ancora in caricamento, senza azzerare lo stato nell'effetto.
+	const [esito, setEsito] = useState<{
+		nome: string;
+		biografia: Biografia | null;
+	} | null>(null);
+
+	useEffect(() => {
+		const controller = new AbortController();
+		cercaBiografia(nome, controller.signal)
+			.then((biografia) => setEsito({ nome, biografia }))
+			.catch((e: Error) => {
+				// Un errore di rete vale come "nessuna biografia": la sezione e'
+				// accessoria e non deve mostrare messaggi.
+				if (e.name !== 'AbortError') setEsito({ nome, biografia: null });
+			});
+		return () => controller.abort();
+	}, [nome]);
+
+	if (esito?.nome !== nome) {
+		return (
+			<div
+				className="biografia d-flex flex-wrap gap-3 mb-4 placeholder-glow"
+				role="status"
+				aria-label="Caricamento"
+			>
+				<span className="placeholder rounded-3 biografia-immagine" />
+				<div className="flex-grow-1">
+					<span className="placeholder d-block col-4 mb-2" />
+					<span className="placeholder d-block col-12 mb-1" />
+					<span className="placeholder d-block col-12 mb-1" />
+					<span className="placeholder d-block col-8" />
+				</div>
+			</div>
+		);
+	}
+
+	const { biografia } = esito;
+	if (!biografia) return null;
+
+	return (
+		<section className="biografia d-flex flex-wrap gap-3 mb-4">
+			{biografia.immagine && (
+				<img
+					className="biografia-immagine object-fit-cover rounded-3"
+					src={biografia.immagine}
+					alt={`Foto di ${biografia.titolo}`}
+				/>
+			)}
+			<div className="flex-grow-1">
+				{biografia.descrizione && (
+					<p className="biografia-secondario mb-2">{biografia.descrizione}</p>
+				)}
+				<p className="mb-2">{biografia.estratto}</p>
+				<small className="biografia-secondario">
+					<a href={biografia.url} target="_blank" rel="noreferrer">
+						Da Wikipedia, CC BY-SA
+					</a>
+				</small>
+			</div>
+		</section>
+	);
+}

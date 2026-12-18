@@ -113,7 +113,7 @@ const Player = () => {
 
 	return (
 		<footer
-			className="player position-fixed bottom-0 start-0 w-100 d-flex align-items-center gap-3 px-3 py-2"
+			className="player position-fixed bottom-0 d-flex align-items-center gap-3 px-3 py-2"
 		>
 			<audio
 				ref={audioRef}

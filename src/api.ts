@@ -86,3 +86,68 @@ export const leggiVersi = (sincronizzato: string): Verso[] =>
 			};
 		})
 		.filter((verso): verso is Verso => verso !== null);
+
+export interface Biografia {
+	titolo: string;
+	descrizione: string | null;
+	estratto: string;
+	immagine: string | null;
+	url: string;
+}
+
+const normalizza = (testo: string) =>
+	testo
+		.replace(/\s*\([^)]*\)/g, '')
+		.normalize('NFD')
+		.replace(/\p{Diacritic}/gu, '')
+		.toLowerCase()
+		.trim();
+
+// Uguaglianza e non "contiene": "Emotions (Don Pero)" e' un album che nomina
+// l'artista, e con includes() verrebbe scambiato per la sua pagina. Si toglie
+// solo la parte fra parentesi, che Wikipedia usa per disambiguare
+// ("Nirvana (gruppo musicale)").
+export const titoloCombacia = (titolo: string, nome: string): boolean =>
+	normalizza(titolo) === normalizza(nome);
+
+// Wikipedia in italiano: nessuna chiave. Serve origin=* perche' senza il
+// browser blocca la risposta (CORS); il riassunto invece lo manda gia' aperto.
+// Il primo risultato della ricerca non e' per forza l'artista: se il titolo
+// non coincide con il nome si restituisce null, meglio nessuna biografia che
+// quella di un'altra pagina.
+export const cercaBiografia = async (
+	nome: string,
+	signal?: AbortSignal
+): Promise<Biografia | null> => {
+	const ricerca = await fetch(
+		`https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+			`${nome} musica`
+		)}&srlimit=1&format=json&origin=*`,
+		{ signal }
+	);
+	if (!ricerca.ok) return null;
+
+	const trovati = await ricerca.json();
+	const titolo: string | undefined = trovati?.query?.search?.[0]?.title;
+	if (!titolo || !titoloCombacia(titolo, nome)) return null;
+
+	const riassunto = await fetch(
+		`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(
+			titolo
+		)}`,
+		{ signal }
+	);
+	if (!riassunto.ok) return null;
+
+	const pagina = await riassunto.json();
+	// Una pagina di disambiguazione elenca significati, non parla dell'artista.
+	if (pagina.type !== 'standard' || !pagina.extract) return null;
+
+	return {
+		titolo: pagina.title,
+		descrizione: pagina.description ?? null,
+		estratto: pagina.extract,
+		immagine: pagina.thumbnail?.source ?? null,
+		url: pagina.content_urls.desktop.page,
+	};
+};
