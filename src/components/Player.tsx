@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import {
 	FaBackward,
 	FaForward,
@@ -100,18 +101,23 @@ const Player = () => {
 				onEnded={() => dispatch(successivo())}
 			/>
 
-			<img
-				src={branoCorrente.album.cover_medium}
-				alt=""
-				width={56}
-				height={56}
-			/>
-			<div className="flex-shrink-0" style={{ width: 180 }}>
-				<div className="text-truncate">{branoCorrente.title}</div>
-				<small style={{ color: 'var(--text-secondary)' }}>
-					{branoCorrente.artist.name}
-				</small>
-			</div>
+			<Link
+				to={`/brano/${branoCorrente.id}`}
+				className="player-brano d-flex align-items-center gap-3 flex-shrink-0"
+			>
+				<img
+					src={branoCorrente.album.cover_medium}
+					alt=""
+					width={56}
+					height={56}
+				/>
+				<div style={{ width: 180 }}>
+					<div className="text-truncate">{branoCorrente.title}</div>
+					<small style={{ color: 'var(--text-secondary)' }}>
+						{branoCorrente.artist.name}
+					</small>
+				</div>
+			</Link>
 
 			<div className="d-flex flex-column align-items-center flex-grow-1 gap-1">
 				<div className="d-flex align-items-center gap-3">

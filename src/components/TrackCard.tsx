@@ -34,7 +34,9 @@ export default function TrackCard({ brano, brani, indice }: Props) {
 					<FaPlay />
 				</button>
 			</div>
-			<h3 className="track-titolo mb-1 fs-6 fw-bold text-truncate">{brano.title}</h3>
+			<h3 className="track-titolo mb-1 fs-6 fw-bold text-truncate">
+				<Link to={`/brano/${brano.id}`}>{brano.title}</Link>
+			</h3>
 			<Link
 				className="track-link d-block small text-truncate"
 				to={`/artista/${encodeURIComponent(brano.artist.name)}`}

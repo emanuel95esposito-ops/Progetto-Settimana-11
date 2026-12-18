@@ -26,6 +26,16 @@ gestito da Redux Toolkit e i brani presi dal proxy Deezer di Strive School.
 - Coda di riproduzione e sezione «ascoltati di recente» nella home
 - Player che si adatta allo schermo: a 375 px restano copertina, titolo e play,
   e i comandi ricompaiono man mano che c'e' spazio
+- Frecce di scorrimento sulle righe di brani, che spariscono quando non c'e'
+  piu' niente da scorrere, e barra di scorrimento nascosta
+- Riquadri segnaposto al posto delle card durante il caricamento
+- Scorciatoie da tastiera: barra spaziatrice per riproduci e pausa, frecce per
+  il brano precedente e successivo
+- Pannello laterale con la coda di riproduzione
+- Pagina del testo del brano: i versi arrivano da lrclib.net e si scorrono in
+  un riquadro che li aggancia al centro, dove la riga si accende; quando il
+  player cambia brano la pagina lo segue, se stava mostrando quello in ascolto;
+  ci si arriva dal titolo di una card o dal brano in riproduzione nel player
 
 ## Indirizzi
 
@@ -36,6 +46,7 @@ gestito da Redux Toolkit e i brani presi dal proxy Deezer di Strive School.
 | `/preferiti` | i brani salvati, con conteggio e durata totale |
 | `/artista/:nome` | i brani dell'artista |
 | `/album/:id` | le tracce dell'album |
+| `/brano/:id` | il testo del brano, con il verso corrente evidenziato |
 | qualunque altro | pagina non trovata |
 
 ## Lo stato
@@ -66,6 +77,20 @@ richiede chiavi.
 |---|---|
 | `search?q=` | home, ricerca e pagina dell'artista |
 | `album/<id>` | pagina dell'album |
+| `track/<id>` | pagina del testo |
+
+Il testo dei brani arriva invece da `https://lrclib.net/api/search`, un
+archivio aperto che non richiede chiavi e restituisce i versi con il tempo di
+ciascuno.
+
+Il testo non scorre pero' da solo: l'anteprima di Deezer e' un estratto di
+trenta secondi che parte da un punto che l'API non dichiara e che non e' lo
+stesso per tutti i brani, quindi senza quel punto non si sa a che altezza della
+canzone corrisponda il secondo che si sta ascoltando. A scegliere la riga
+accesa e' percio' lo scorrimento: si accende quella piu' vicina al centro del
+riquadro, e un clic su una riga la porta al centro. Il codice per seguire
+l'audio c'e' gia' e prende il posto dello scorrimento per i brani di cui quel
+punto sia noto, elencati in `src/dati/offsetAnteprime.ts`.
 
 La pagina dell'artista cerca per nome e filtra i risultati, perche' la rotta
 della traccia porta il nome e non l'identificativo.

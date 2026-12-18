@@ -1,0 +1,202 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { cercaBrano, cercaTesto, leggiVersi } from '../api';
+import type { Verso } from '../api';
+import type { Track } from '../types/deezer';
+import { formattaDurata } from '../components/formatta';
+import { OFFSET_ANTEPRIME } from '../dati/offsetAnteprime';
+import { useAppSelector } from '../redux/hooks';
+
+export default function Brano() {
+	const { id = '' } = useParams();
+	const [brano, setBrano] = useState<Track | null>(null);
+	const [versi, setVersi] = useState<Verso[]>([]);
+	const [testoSemplice, setTestoSemplice] = useState<string | null>(null);
+	const [caricamento, setCaricamento] = useState(true);
+	const [errore, setErrore] = useState<string | null>(null);
+
+	const branoInAscolto = useAppSelector((stato) => stato.player.branoCorrente);
+	const progresso = useAppSelector((stato) => stato.player.progresso);
+	const navigate = useNavigate();
+
+	// Quando il player cambia brano, la pagina lo segue: ma solo se stava
+	// mostrando proprio il brano che suonava. Altrimenti aprire il testo di una
+	// canzone mentre ne suona un'altra butterebbe via dalla pagina appena
+	// aperta. Il confronto e' con l'id di prima, tenuto in un ref perche'
+	// serve ricordarlo fra un render e l'altro senza provocarne di nuovi.
+	const idInAscoltoPrima = useRef<string | null>(null);
+
+	useEffect(() => {
+		const idOra = branoInAscolto ? String(branoInAscolto.id) : null;
+		if (idInAscoltoPrima.current === id && idOra !== null && idOra !== id) {
+			// replace: il brano appena finito non resta nella cronologia, cosi'
+			// il tasto indietro non ci riporta su una pagina superata.
+			navigate(`/brano/${idOra}`, { replace: true });
+		}
+		idInAscoltoPrima.current = idOra;
+	}, [branoInAscolto, id, navigate]);
+
+	useEffect(() => {
+		// Un solo controllore per le due chiamate in fila: cambiando brano prima
+		// che finiscano, si annullano insieme.
+		const controllore = new AbortController();
+
+		const carica = async () => {
+			try {
+				const trovato = await cercaBrano(id, controllore.signal);
+				setBrano(trovato);
+
+				const testo = await cercaTesto(
+					trovato.title,
+					trovato.artist.name,
+					controllore.signal
+				);
+				if (testo?.sincronizzato) {
+					setVersi(leggiVersi(testo.sincronizzato));
+				} else {
+					setTestoSemplice(testo?.semplice ?? null);
+				}
+			} catch (errorePreso) {
+				if (!controllore.signal.aborted) {
+					setErrore((errorePreso as Error).message);
+				}
+			} finally {
+				if (!controllore.signal.aborted) setCaricamento(false);
+			}
+		};
+
+		carica();
+		return () => controllore.abort();
+	}, [id]);
+
+	// L'anteprima di Deezer e' un estratto di trenta secondi che parte da un
+	// punto che l'API non dichiara e che non e' lo stesso per tutti i brani.
+	// Per quelli della home e' stato ricavato in anticipo, e solo per quelli
+	// il testo puo' seguire l'audio.
+	const offset = OFFSET_ANTEPRIME[id];
+	const sincronizzato =
+		offset !== undefined &&
+		branoInAscolto !== null &&
+		String(branoInAscolto.id) === id;
+
+	// Il verso corrente e' l'ultimo il cui tempo e' gia' passato, dove il tempo
+	// nel brano e' il punto da cui parte l'anteprima piu' quanto ne e' stato
+	// riprodotto.
+	const indiceCorrente = useMemo(() => {
+		if (!sincronizzato) return -1;
+		const tempoNelBrano = offset + progresso;
+		let trovato = -1;
+		for (const [posizione, verso] of versi.entries()) {
+			if (verso.tempo > tempoNelBrano) break;
+			trovato = posizione;
+		}
+		return trovato;
+	}, [sincronizzato, offset, progresso, versi]);
+
+	const versoRef = useRef<HTMLParagraphElement>(null);
+	const boxRef = useRef<HTMLDivElement>(null);
+	const [sceltaAMano, setSceltaAMano] = useState(0);
+
+	// Senza audio da seguire, e' lo scorrimento a dire quale verso e' quello
+	// giusto: si accende il piu' vicino al centro del riquadro. Le righe hanno
+	// altezze diverse, percio' la posizione si misura sul DOM invece di
+	// ricavarla dal conto dei pixel scorsi.
+	const aggiornaDalloScorrimento = () => {
+		const box = boxRef.current;
+		if (!box) return;
+		const centro = box.getBoundingClientRect().top + box.clientHeight / 2;
+		let piuVicino = 0;
+		let minima = Infinity;
+		box.querySelectorAll('.verso').forEach((riga, posizione) => {
+			const misura = riga.getBoundingClientRect();
+			const distanza = Math.abs(misura.top + misura.height / 2 - centro);
+			if (distanza < minima) {
+				minima = distanza;
+				piuVicino = posizione;
+			}
+		});
+		setSceltaAMano(piuVicino);
+	};
+
+	// Quando l'audio puo' essere seguito comanda lui, altrimenti lo scorrimento.
+	const indiceAcceso = sincronizzato ? indiceCorrente : sceltaAMano;
+
+	useEffect(() => {
+		if (!sincronizzato || indiceCorrente < 0) return;
+		versoRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+	}, [sincronizzato, indiceCorrente]);
+
+	if (caricamento) return <p className="p-4">Carico il brano…</p>;
+	if (errore || !brano) {
+		return <p className="p-4">{errore ?? 'Brano non trovato.'}</p>;
+	}
+
+	return (
+		<article className="p-4 pagina-brano d-flex flex-column">
+			<header className="d-flex align-items-center gap-3 mb-2">
+				<img src={brano.album.cover_medium} alt="" width={88} height={88} />
+				<div>
+					<h1 className="h3 mb-1">{brano.title}</h1>
+					<p className="mb-1">
+						<Link to={`/artista/${encodeURIComponent(brano.artist.name)}`}>
+							{brano.artist.name}
+						</Link>
+						{' · '}
+						<Link to={`/album/${brano.album.id}`}>{brano.album.title}</Link>
+					</p>
+					<p className="mb-0" style={{ color: 'var(--text-secondary)' }}>
+						{formattaDurata(brano.duration)}
+					</p>
+				</div>
+			</header>
+
+						{versi.length > 0 ? (
+				<>
+					{sincronizzato ? (
+						<p className="avviso-sincronia in-ascolto">
+							Il testo sta seguendo l’anteprima in riproduzione.
+						</p>
+					) : (
+						<p className="avviso-sincronia">
+							{offset === undefined
+								? 'Scorri il testo: la riga al centro si accende.'
+								: 'Avvia il brano per far seguire il testo all’anteprima.'}
+						</p>
+					)}
+
+					<div
+						className="testo"
+						ref={boxRef}
+						onScroll={aggiornaDalloScorrimento}
+					>
+						{versi.map((verso, posizione) => (
+							<p
+								key={verso.tempo}
+								ref={posizione === indiceAcceso ? versoRef : null}
+								className={`verso${
+									posizione === indiceAcceso ? ' corrente' : ''
+								}`}
+								onClick={(evento) =>
+									evento.currentTarget.scrollIntoView({
+										block: 'center',
+										behavior: 'smooth',
+									})
+								}
+							>
+								{verso.testo || '♪'}
+							</p>
+						))}
+					</div>
+				</>
+			) : testoSemplice ? (
+				<div className="testo" style={{ whiteSpace: 'pre-line' }}>
+					{testoSemplice}
+				</div>
+			) : (
+				<p style={{ color: 'var(--text-secondary)' }}>
+					Per questo brano non è disponibile il testo.
+				</p>
+			)}
+		</article>
+	);
+}
