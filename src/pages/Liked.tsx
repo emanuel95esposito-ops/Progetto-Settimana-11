@@ -1,3 +1,5 @@
+import CardAlbum from '../components/CardAlbum';
+import Carosello from '../components/Carosello';
 import CardArtista from '../components/CardArtista';
 import TrackCard from '../components/TrackCard';
 import { formattaDurataTotale } from '../components/formatta';
@@ -13,6 +15,7 @@ export default function Liked() {
 	const dispatch = useAppDispatch();
 	const preferiti = useAppSelector((s) => s.liked);
 	const artisti = useAppSelector((s) => s.artistiPreferiti);
+	const album = useAppSelector((s) => s.albumPreferiti);
 	const numero = useAppSelector(selezionaNumeroPreferiti);
 	const durata = useAppSelector(selezionaDurataTotale);
 
@@ -40,34 +43,39 @@ export default function Liked() {
 						disabled={numero === 0}
 						onClick={() => dispatch(svuota())}
 					>
-						Svuota
+						Svuota brani
 					</button>
 				</div>
 			</div>
 			<section className="mb-4">
 				<h2>Brani</h2>
 				{numero === 0 && <p>Nessun preferito: premi il cuore su un brano per aggiungerlo.</p>}
-				<div className="griglia-brani d-flex flex-wrap gap-3">
+				<Carosello chiave={preferiti}>
 					{preferiti.map((brano, i) => (
 						<TrackCard key={brano.id} brano={brano} brani={preferiti} indice={i} />
 					))}
-				</div>
+				</Carosello>
 			</section>
 			{/* Con la lista vuota la sezione resta, con una riga che dice come
 			    riempirla: altrimenti non si scoprirebbe che gli artisti si possono
 			    salvare. */}
-			<section>
+			<section className="mb-4">
 				<h2>Artisti</h2>
 				{artisti.length === 0 && (
 					<p className="artisti-vuoto">
 						Nessun artista preferito: premi il cuore nella pagina di un artista.
 					</p>
 				)}
-				<div className="griglia-brani d-flex flex-wrap gap-3">
+				<Carosello chiave={artisti}>
 					{artisti.map((artista) => (
 						<CardArtista key={artista.id} artista={artista} />
 					))}
-				</div>
+				</Carosello>
+			</section>
+			<section>
+				<h2>Album</h2>
+				{album.length === 0 && <p className="artisti-vuoto">Nessun album preferito: premi il cuore nella discografia o nella pagina di un album.</p>}
+				<Carosello chiave={album}>{album.map(a => <CardAlbum key={a.id} album={a} />)}</Carosello>
 			</section>
 		</>
 	);

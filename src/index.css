@@ -8,7 +8,16 @@
 	--text-secondary: #b3b3b3;
 	--accent: #1ed760;
 	--sidebar-larghezza: 240px;
-	--player-lato: 252px;
+	--sidebar-compatta-larghezza: 80px;
+	--player-altezza: 81px;
+	--pannello-larghezza: 320px;
+	/* Livelli, dal basso: pannello, player, tasto del pannello. La modale di
+	   Bootstrap (1055) sta sopra a tutti. Il tasto e' position: fixed e senza
+	   antenati che creino un contesto di impilamento: cosi' il suo livello vale
+	   nella pagina intera, anche sopra le card sollevate dall'hover. */
+	--z-pannello: 10;
+	--z-player: 20;
+	--z-tasto-pannello: 30;
 	--accent-dark: #1db954;
 }
 
@@ -22,24 +31,93 @@ body {
 .sidebar {
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 12px 16px;
-	/* A destra resta il posto del tasto fisso che apre la coda: sotto i 936px
-	   la barra e' la prima cosa in alto e il tasto le starebbe sopra. */
-	padding: 12px 64px 12px 16px;
+	gap: 12px 8px;
+	padding: 12px 16px;
 	background-color: var(--bg-sidebar);
+	scrollbar-width: none;
+	&::-webkit-scrollbar { display: none; }
 }
 
 .sidebar-logo {
 	font-size: 1.5rem;
+	line-height: 1;
+	letter-spacing: -0.04em;
 	color: var(--text-primary);
 
 	svg {
+		width: 30px;
+		height: 30px;
+		flex-shrink: 0;
 		color: var(--accent);
 	}
 }
 
+/* Logo e ricerca sono la prima riga: a destra resta il posto del tasto fisso
+   che apre la coda, che cosi' cade al loro centro. */
+/* display e allineamento qui e non nelle utility Bootstrap: queste sono
+   !important e impedirebbero il display: contents da 768px. */
+.sidebar-testa {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	flex: 1 1 100%;
+	min-width: 0;
+	padding-right: 48px;
+}
+
+.sidebar-logo-testo,
+.sidebar-comprimi,
+.sidebar-cerca-compatta,
+.sidebar-accesso-icona,
+.utente-esci-icona { display: none; }
+.sidebar-comprimi { width: 32px; height: 32px; flex-shrink: 0; }
+.utente-esci { min-height: 40px; padding: 8px 16px; }
+.riprendi-info { margin-bottom: 8px; }
+.riprendi-azione { border-radius: 20px; }
+
+.sidebar-toggle {
+	width: 40px;
+	height: 40px;
+	flex-shrink: 0;
+}
+
+.sidebar-menu {
+	display: none;
+	width: 100%;
+
+	&.aperto {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding-block: 0.5rem;
+	}
+}
+
+.sidebar-nav,
+.sidebar-accesso {
+	flex-direction: column;
+}
+
+.sidebar-accesso {
+	min-width: 0;
+	padding-inline: 8px;
+}
+
+.utente-collegato {
+	min-width: 0;
+	align-items: center;
+	justify-content: flex-start;
+}
+
+.utente-nome {
+	flex: 0 1 auto;
+	min-width: 0;
+}
+
 .sidebar-ricerca {
-	flex: 1 1 200px;
+	display: flex;
+	flex: 1 1 120px;
+	min-width: 0;
 	padding: 8px 12px;
 	background-color: var(--bg-elev-hover);
 	color: var(--text-secondary);
@@ -52,16 +130,22 @@ body {
 	}
 }
 
-.sidebar-conteggio {
-	background-color: var(--bg-elev-hover);
-	color: var(--text-primary);
-	font-size: 12px;
+.sidebar-riprendi {
+	display: none;
+	padding: 16px;
+	background-color: var(--bg-elev);
+}
+
+.catalogo-nav a[aria-current='page'] {
+	background-color: var(--accent);
+	color: var(--bg-sidebar);
+	font-weight: 600;
 }
 
 .sidebar-nav {
 	a {
-		gap: 12px;
-		padding-inline: 12px;
+		gap: 8px;
+		padding-inline: 8px;
 		color: var(--text-secondary);
 
 		&:hover,
@@ -257,14 +341,23 @@ body {
 }
 
 .coda-apri {
+	top: 12px;
+	right: 16px;
+	width: 40px;
+	height: 40px;
+	z-index: var(--z-tasto-pannello);
 	background-color: var(--bg-elev);
 }
 
-/* Sotto i 936px copre la pagina, a tutta larghezza sul telefono. */
+.coda-immagine { height: 160px; }
+.coda-illustrazione { height: 120px; background-color: var(--bg-elev-hover); font-size: 2rem; color: var(--accent); }
+
+/* Sotto i 768px copre la pagina, a tutta larghezza sul telefono. */
 .pannello-coda {
 	position: fixed;
 	top: 0;
 	right: 0;
+	z-index: var(--z-pannello);
 	width: 100%;
 	height: 100dvh;
 	padding-bottom: 96px;
@@ -349,17 +442,119 @@ body {
 }
 
 .player {
+	container: riproduttore / inline-size;
+	z-index: var(--z-player);
 	left: 0;
 	right: 0;
 	background-color: var(--bg-player);
 	border-top: 1px solid var(--bg-elev-hover);
 }
 
+/* Le soglie dei comandi dipendono dallo spazio reale del player:
+   la coda e la sidebar possono ridurlo anche su un monitor largo. */
+.player-corpo {
+	grid-template-columns: minmax(0, 1fr) auto;
+	height: calc(var(--player-altezza) - 1px);
+
+	.player-identita,
+	.player-brano,
+	.player-info,
+	.player-controlli {
+		min-width: 0;
+	}
+
+	.player-brano,
+	.player-info {
+		flex: 1;
+	}
+
+	.player-copertina,
+	.player-copertina-vuota {
+		width: 48px;
+		height: 48px;
+		flex-shrink: 0;
+	}
+
+	.player-preferiti {
+		width: 32px;
+		height: 36px;
+	}
+
+	.player-comandi > button {
+		width: 32px;
+		height: 36px;
+		flex-shrink: 0;
+	}
+
+	.player-play {
+		color: #000;
+	}
+
+	.player-extra,
+	.player-progresso,
+	.player-lato {
+		display: none;
+	}
+
+	.player-progresso {
+		font-variant-numeric: tabular-nums;
+		color: var(--text-secondary);
+	}
+
+	.player-progresso .barra {
+		width: 0;
+	}
+
+	.player-progresso small {
+		flex-shrink: 0;
+	}
+
+	button:focus-visible,
+	input:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+}
+
+@container riproduttore (min-width: 440px) {
+	.player-corpo {
+		grid-template-columns: minmax(0, 1fr) minmax(160px, 1fr);
+
+		.player-progresso {
+			display: flex;
+		}
+	}
+}
+
+@container riproduttore (min-width: 560px) {
+	.player-corpo .player-extra {
+		display: flex;
+	}
+}
+
+@container riproduttore (min-width: 640px) {
+	.player-corpo {
+		grid-template-columns: minmax(0, 1fr) minmax(220px, 1.3fr) minmax(0, 1fr);
+
+		.player-lato {
+			display: flex;
+			min-width: 0;
+		}
+
+		.player-lato .barra {
+			max-width: 100%;
+		}
+	}
+}
+
 /* Barra con due livelli: il grigio vuoto sotto e il verde della parte piena
    sopra, in un solo background; la lunghezza del verde la da' il
    background-size scritto dal componente. Il pallino e' alto quanto l'input,
    cosi' non serve spostarlo in verticale. */
+/* min-width: 0 perche' un range ha una larghezza propria: senza, nel player
+   stretto dal pannello la barra di avanzamento non si accorcerebbe. */
 .barra {
+	min-width: 0;
 	appearance: none;
 	height: 12px;
 	cursor: pointer;
@@ -478,10 +673,53 @@ body {
 	}
 }
 
-/* L'altezza e' quella che resta tolti il padding di .contenuto (16 sopra,
-   96 sotto per il player): il testo scorre dentro, la pagina no. */
-.pagina-brano {
-	height: calc(100dvh - 112px);
+/* Il vestito della modale c'e' sempre, anche aperta dai bottoni senza brano:
+   si passa dalle variabili di Bootstrap invece di riscriverne le regole. */
+.modale-app {
+	max-height: calc(100dvh - 2 * var(--bs-modal-margin));
+
+	.modal-body {
+		min-height: 0;
+		overflow-y: auto;
+		align-items: safe center;
+	}
+
+	.modal-body > :last-child {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.btn-link {
+		color: var(--accent);
+	}
+
+	--bs-modal-bg: var(--bg-elev);
+	--bs-modal-color: var(--text-primary);
+	--bs-modal-border-color: var(--bg-elev-hover);
+	--bs-modal-border-radius: var(--bs-border-radius-lg);
+}
+
+.modale-app.modale-sfondo {
+	/* Il focus deve scorrere il corpo, senza spostare l'intestazione. */
+	overflow: clip;
+}
+
+.modale-brano {
+	width: 100%;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.modale-copertina {
+	width: 72px;
+	height: 72px;
+	box-shadow: 0 8px 32px rgb(0 0 0 / 0.6);
+}
+
+/* Sfondo sfocato dalla copertina (--copertina): lo usano la pagina del testo e
+   la modale d'accesso, cosi' il meccanismo e' uno solo. */
+.pagina-brano,
+.modale-sfondo {
 	position: relative;
 	isolation: isolate;
 	overflow: hidden;
@@ -509,6 +747,82 @@ body {
 	}
 }
 
+.brano-intestazione {
+	.brano-titolo,
+	.brano-copertina {
+		margin-bottom: 16px;
+	}
+}
+
+.pagina-brano {
+	flex: 1;
+	min-height: 0;
+
+	header,
+	.avviso-sincronia {
+		flex-shrink: 0;
+	}
+
+	.brano-copertina {
+		width: clamp(48px, 16dvh, 150px);
+		height: auto;
+		aspect-ratio: 1;
+	}
+}
+
+/* Il player ha altezza stabile: la pagina del brano occupa solo lo spazio
+   sopra di lui, mentre il testo conserva il proprio scorrimento. */
+.layout.layout-brano {
+	position: fixed;
+	inset: 0 0 var(--player-altezza);
+	min-height: 0;
+	overflow: hidden;
+
+	.contenuto {
+		width: 100%;
+		height: 100%;
+		min-height: 0;
+		padding: 16px;
+	}
+
+	.contenuto-pagina {
+		container: lettura / size;
+		min-height: 0;
+	}
+}
+
+/* Sugli schermi bassi copertina e intestazione si affiancano per lasciare
+   un riquadro di lettura utile, senza far scorrere l'intera pagina. */
+@container lettura (min-width: 0px) and (height < 400px) {
+	.brano-intestazione {
+		display: grid;
+		grid-template-columns: 64px minmax(0, 1fr);
+		column-gap: 12px;
+		align-items: center;
+
+		.brano-titolo {
+			grid-column: 2;
+			margin-bottom: 8px;
+		}
+
+		.brano-copertina {
+			grid-column: 1;
+			grid-row: 1 / span 2;
+			width: 64px;
+			height: 64px;
+			margin-bottom: 0;
+		}
+
+		nav {
+			grid-column: 2;
+		}
+	}
+
+	.pagina-brano .avviso-sincronia {
+		margin-bottom: 8px;
+	}
+}
+
 .testo {
 	max-width: 640px;
 	flex: 1;
@@ -519,8 +833,17 @@ body {
 	scroll-snap-type: y proximity;
 	scroll-behavior: smooth;
 	text-align: center;
-	padding-block: 22vh;
+	/* Gli spaziatori seguono il riquadro, anche in orizzontale: il padding
+	   basato sulla finestra ne impedirebbe il restringimento. */
+	padding-block: 0;
 	scrollbar-width: none;
+
+	&::before,
+	&::after {
+		content: '';
+		display: block;
+		height: 50%;
+	}
 
 	&::-webkit-scrollbar {
 		display: none;
@@ -597,12 +920,40 @@ body {
 }
 
 .footer-crediti {
+	/* Il footer segue lo spazio rimasto fra sidebar e coda, non la finestra. */
+	container: crediti / inline-size;
 	border-top: 1px solid var(--bg-elev-hover);
 	color: var(--text-secondary);
+}
+
+.footer-corpo {
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas: 'social' 'dati' 'copy';
+	justify-items: center;
+	gap: 12px 24px;
+	text-align: center;
+
+	.footer-social {
+		grid-area: social;
+		justify-content: center;
+		min-width: 0;
+	}
+
+	.footer-dati {
+		grid-area: dati;
+		justify-content: center;
+		min-width: 0;
+	}
+
+	.footer-copy {
+		grid-area: copy;
+		overflow-wrap: anywhere;
+	}
 
 	.social-sfera {
-		width: 32px;
-		height: 32px;
+		width: 36px;
+		height: 36px;
+		flex-shrink: 0;
 		background-color: var(--bg-elev-hover);
 		color: var(--text-primary);
 		transition: background-color 0.2s;
@@ -618,6 +969,29 @@ body {
 
 		&:hover {
 			color: var(--text-primary);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 3px;
+		}
+	}
+}
+
+/* Due colonne solo quando crediti e sei social hanno spazio per convivere. */
+@container crediti (min-width: 640px) {
+	.footer-corpo {
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas: 'dati social' 'copy social';
+		justify-items: start;
+		text-align: left;
+
+		.footer-dati {
+			justify-content: flex-start;
+		}
+
+		.footer-social {
+			align-self: center;
 		}
 	}
 }
@@ -638,8 +1012,18 @@ body {
 	}
 }
 
+.evidenza {
+	container: evidenza / inline-size;
+}
+
+@container evidenza (min-width: 520px) {
+	.evidenza-colonna {
+		width: 50%;
+	}
+}
+
 .card-evidenza {
-	height: 130px;
+	height: clamp(180px, 30cqw, 300px);
 	background-size: cover;
 	background-position: center;
 	color: var(--text-primary);
@@ -678,20 +1062,87 @@ body {
 }
 
 @media (min-width: 576px) {
+	.sidebar-logo-testo { display: inline; }
+	.modale-brano {
+		width: 140px;
+	}
+
+	.modale-copertina {
+		width: 140px;
+		height: 140px;
+	}
+
 	.pannello-coda {
-		width: 320px;
+		width: var(--pannello-larghezza);
 	}
 }
 
+@media (min-width: 768px) {
+	.utente-nome { flex: 1; }
+	.utente-nome > svg { display: none; }
+	/* Il nome non prende spazio alla ricerca e non sposta Esci. */
+	.sidebar-accesso:has(.utente-collegato) { width: 200px; flex-shrink: 0; }
+	.utente-collegato { width: 100%; }
+
+	/* Tutto su una riga: logo, ricerca, voci e accesso. La ricerca cede
+	   larghezza (flex + min-width: 0) invece di rimpicciolire i caratteri. */
+	.sidebar {
+		padding-right: 64px;
+		position: sticky;
+		top: 0;
+		z-index: var(--z-pannello);
+		height: 64px;
+		flex-wrap: nowrap;
+	}
+
+	.sidebar-testa,
+	.sidebar-menu,
+	.sidebar-menu.aperto {
+		display: contents;
+	}
+	.sidebar-nav,
+	.sidebar-accesso {
+		flex-direction: row;
+	}
+
+	/* La coda lascia libera la barra di navigazione sul tablet. */
+	.pannello-coda {
+		top: 64px;
+		height: calc(100dvh - 64px);
+		padding-bottom: 1rem;
+	}
+
+	.contenuto:has(+ .pannello-coda) {
+		margin-right: var(--pannello-larghezza);
+	}
+
+	.player-con-pannello {
+		right: var(--pannello-larghezza);
+	}
+
+}
+
 @media (min-width: 936px) {
+  .coda-apri {
+	top: 22px;
+}
+	.contenuto:has(+ .coda-apri) .home-intestazione { padding-right: 48px; }
+	.sidebar-riprendi { display: block; }
+
+	.utente-nome > svg { display: block; }
+	.sidebar-accesso:has(.utente-collegato) { width: auto; }
+
+	.contenuto:has(+ .pannello-coda) {
+		margin-right: 0;
+	}
+
 	.pannello-coda {
 		position: sticky;
+		top: 0;
+		height: 100dvh;
 		flex-shrink: 0;
 	}
 
-	.pagina-brano {
-		height: calc(100dvh - 120px);
-	}
 
 	.sidebar-artisti {
 		display: flex;
@@ -707,17 +1158,14 @@ body {
 		flex-shrink: 0;
 		position: sticky;
 		top: 0;
-		height: 100vh;
+		height: 100dvh;
+		overflow-y: auto;
+		overscroll-behavior: contain;
 		flex-direction: column;
 		align-items: stretch;
 		flex-wrap: nowrap;
 		padding: 24px 16px;
 		gap: 24px;
-	}
-
-	.player-brano,
-	.player-lato {
-		flex: 0 0 var(--player-lato);
 	}
 
 	.player {
@@ -739,7 +1187,52 @@ body {
 		flex-direction: column;
 	}
 
+	/* In riga, un margine automatico in alto toglierebbe l'accesso
+	   dall'allineamento con le voci: serve solo qui, per portarlo in fondo. */
+	.sidebar-accesso {
+		margin-top: auto;
+	}
+
+	.utente-collegato {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.utente-nome { flex: 0 1 auto; max-width: 100%; }
+	.utente-collegato > button { margin-left: 0; width: 100%; }
+
 	.sidebar-ricerca {
 		flex: none;
 	}
+	.sidebar > * { flex-shrink: 0; }
+	.sidebar-marchio { justify-content: space-between; }
+	.sidebar-comprimi { display: flex; }
+	.sidebar-logo { font-size: 26px; }
+	.utente-collegato { align-items: stretch; }
+	.layout.sidebar-ridotta { --sidebar-larghezza: var(--sidebar-compatta-larghezza); }
+	.player.player-sidebar-ridotta { left: var(--sidebar-compatta-larghezza); }
+
+	.sidebar-compatta {
+		padding: 16px 8px;
+		gap: 16px;
+		.sidebar-marchio { flex-direction: column; }
+		.sidebar-etichetta,
+		.sidebar-logo-testo,
+		.sidebar-ricerca { display: none; }
+		.sidebar-cerca-compatta { display: block; width: 40px; height: 40px; align-self: center; }
+		.sidebar-nav a { justify-content: center; min-height: 44px; }
+		.sidebar-avatar { width: 40px; height: 40px; }
+		.sidebar-accesso { padding: 0; align-items: center; }
+		.sidebar-accesso .btn { width: 40px; min-height: 40px; }
+		.sidebar-accesso-icona,
+		.utente-esci-icona { display: inline; }
+		.utente-collegato { align-items: center; }
+		.utente-nome { justify-content: center; width: 100%; }
+		.utente-esci { padding: 0; }
+		.sidebar-riprendi { position: relative; width: 56px; height: 56px; padding: 0; align-self: center; }
+		.riprendi-info { margin: 0; }
+		.riprendi-copertina { width: 56px; height: 56px; }
+		.riprendi-azione { position: absolute; inset: 0; border: 0; border-radius: 8px; color: white; background: rgb(0 0 0 / 0.35); }
+	}
+
 }

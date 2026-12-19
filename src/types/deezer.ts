@@ -66,3 +66,12 @@ export interface AlbumArtista {
 	tracklist: string;
 	explicit_lyrics: boolean;
 }
+
+// Dati gia' disponibili dalla discografia o dal dettaglio dell'album.
+export interface AlbumPreferito extends Album {
+	artist: Artist;
+	release_date?: string;
+	record_type?: string;
+	nb_tracks?: number;
+	duration?: number;
+}

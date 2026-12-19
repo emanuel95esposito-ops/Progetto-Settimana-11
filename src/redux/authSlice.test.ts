@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
-import authReducer, { creaBloccoAccesso } from './authSlice';
-import playerReducer, { playQueue } from './playerSlice';
+import authReducer, { chiudiAccesso, creaBloccoAccesso, impostaUtente } from './authSlice';
+import playerReducer, { playQueue, riproduci } from './playerSlice';
 import type { Track } from '../types/deezer';
 
 const brano: Track = {
@@ -57,5 +57,39 @@ describe('blocco di accesso', () => {
 		store.dispatch(playQueue({ brani: [brano], indice: 0, avvia: false }));
 		expect(store.getState().player.branoCorrente).toEqual(brano);
 		expect(store.getState().auth.accessoAperto).toBe(false);
+	});
+
+	it('il clic bloccato salva il brano e propone l\'iscrizione', () => {
+		const store = nuovoStore(true);
+		store.dispatch(playQueue({ brani: [brano], indice: 0 }));
+		expect(store.getState().auth.branoAccesso).toEqual(brano);
+		expect(store.getState().auth.modalita).toBe('registrati');
+	});
+
+	it('riproduci bloccato salva il brano corrente del player', () => {
+		const store = nuovoStore(true);
+		store.dispatch(playQueue({ brani: [brano], indice: 0, avvia: false }));
+		store.dispatch(riproduci());
+		expect(store.getState().player.inRiproduzione).toBe(false);
+		expect(store.getState().auth.accessoAperto).toBe(true);
+		expect(store.getState().auth.branoAccesso).toEqual(brano);
+	});
+
+	it('chiudiAccesso e l\'arrivo dell\'utente azzerano il brano', () => {
+		const store = nuovoStore(true);
+		store.dispatch(playQueue({ brani: [brano], indice: 0 }));
+		store.dispatch(chiudiAccesso());
+		expect(store.getState().auth.branoAccesso).toBeNull();
+
+		store.dispatch(playQueue({ brani: [brano], indice: 0 }));
+		store.dispatch(impostaUtente({ uid: 'u1', email: null }));
+		expect(store.getState().auth.branoAccesso).toBeNull();
+	});
+
+	it('con Firebase non configurato riproduci passa', () => {
+		const store = nuovoStore(false);
+		store.dispatch(playQueue({ brani: [brano], indice: 0, avvia: false }));
+		store.dispatch(riproduci());
+		expect(store.getState().player.inRiproduzione).toBe(true);
 	});
 });

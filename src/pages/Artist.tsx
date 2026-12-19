@@ -8,7 +8,7 @@ import PopolariArtista from '../components/PopolariArtista';
 import { SkeletonBrani } from '../components/Skeleton';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { aggiungiArtista, togliArtista } from '../redux/artistiPreferitiSlice';
-import TrackCard from '../components/TrackCard';
+import RigaBrani from '../components/RigaBrani';
 import type { Artist as ArtistaTipo, Track } from '../types/deezer';
 
 // Cuore accanto al nome: l'oggetto artista arriva dai brani trovati, gia'
@@ -63,7 +63,6 @@ export default function Artist() {
 	const errore = caricamento ? null : esito.errore;
 	// La rotta porta il nome, non l'id: l'id si legge dai brani trovati.
 	const artista = brani?.[0]?.artist;
-	const idArtista = artista?.id;
 
 	return (
 		<>
@@ -74,24 +73,17 @@ export default function Artist() {
 				</div>
 			</div>
 			<BiografiaArtista nome={nome} />
-			{idArtista !== undefined && (
+			{artista && (
 				<>
-					<PopolariArtista id={idArtista} />
-					<DiscografiaArtista id={idArtista} />
+					<PopolariArtista id={artista.id} />
+					<DiscografiaArtista id={artista.id} artista={artista} />
 				</>
 			)}
 			{errore && <p role="alert">{errore}</p>}
 			{caricamento && <SkeletonBrani />}
 			{brani?.length === 0 && <p>Nessun brano trovato per questo artista.</p>}
 			{brani && brani.length > 0 && (
-				<section>
-					<h2>Altri brani</h2>
-					<div className="griglia-brani d-flex flex-wrap gap-3">
-						{brani.map((brano, i) => (
-							<TrackCard key={brano.id} brano={brano} brani={brani} indice={i} />
-						))}
-					</div>
-				</section>
+				<RigaBrani titolo="Altri brani" brani={brani} />
 			)}
 		</>
 	);

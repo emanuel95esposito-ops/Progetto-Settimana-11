@@ -35,33 +35,37 @@ const SOCIAL = [
 
 export default function Footer() {
 	return (
-		<footer className="footer-crediti d-flex flex-wrap column-gap-4 row-gap-2 mt-auto pt-3 small">
-			<span className="w-100">© Emanuel Esposito - Spotify-Redux</span>
-			<span>
-				Dati musicali: <Esterno href="https://www.deezer.com">Deezer</Esterno>
-			</span>
-			<span>
-				Biografie: <Esterno href="https://it.wikipedia.org">Wikipedia</Esterno>,{' '}
-				<Esterno href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">
-					CC BY-SA
-				</Esterno>
-			</span>
-			<span>
-				Testi: <Esterno href="https://lrclib.net">LRCLIB</Esterno>
-			</span>
-			<div className="ms-auto d-flex gap-2">
-				{SOCIAL.map(({ nome, href, icona }) => (
-					<a
-						key={href}
-						className="social-sfera d-flex align-items-center justify-content-center rounded-circle"
-						href={href}
-						target="_blank"
-						rel="noreferrer"
-						aria-label={nome}
-					>
-						{icona}
-					</a>
-				))}
+		<footer className="footer-crediti mt-auto pt-3 small">
+			<div className="footer-corpo d-grid">
+				<div className="footer-social d-flex flex-wrap gap-2" aria-label="Social e repository">
+					{SOCIAL.map(({ nome, href, icona }) => (
+						<a
+							key={href}
+							className="social-sfera d-flex align-items-center justify-content-center rounded-circle"
+							href={href}
+							target="_blank"
+							rel="noreferrer"
+							aria-label={nome}
+						>
+							{icona}
+						</a>
+					))}
+				</div>
+				<div className="footer-dati d-flex flex-wrap column-gap-4 row-gap-1">
+					<span>
+						Dati musicali: <Esterno href="https://www.deezer.com">Deezer</Esterno>
+					</span>
+					<span>
+						Biografie: <Esterno href="https://it.wikipedia.org">Wikipedia</Esterno>,{' '}
+						<Esterno href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">
+							CC BY-SA
+						</Esterno>
+					</span>
+					<span>
+						Testi: <Esterno href="https://lrclib.net">LRCLIB</Esterno>
+					</span>
+				</div>
+				<span className="footer-copy">© Emanuel Esposito - Spotify-Redux</span>
 			</div>
 		</footer>
 	);

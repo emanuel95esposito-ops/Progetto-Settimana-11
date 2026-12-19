@@ -7,6 +7,22 @@ gestito da Redux Toolkit e i brani presi dal proxy Deezer di Strive School.
 
 ![La home: sidebar, righe di brani per genere e player in riproduzione](docs/anteprima.png)
 
+## Prima di provarla: l'ascolto richiede l'accesso
+
+Come su Spotify, per far partire un brano bisogna avere un account: al clic
+compare la finestra che invita a iscriversi o ad accedere. E' una scelta
+voluta, non un player che non funziona.
+
+Registrarsi prende pochi secondi: bastano un indirizzo email e una password
+di almeno sei caratteri, senza conferma via posta.
+
+Senza accesso l'app resta navigabile: ricerca, pagine artista e album, testi
+e biografie funzionano.
+
+Se il progetto gira senza il file `.env` con le chiavi Firebase, l'accesso non
+e' disponibile e l'ascolto resta libero, con i preferiti salvati solo nel
+browser.
+
 ## Funzionalita'
 
 ### Richieste dalla traccia
@@ -19,8 +35,9 @@ gestito da Redux Toolkit e i brani presi dal proxy Deezer di Strive School.
 - Il player resta in basso dalla prima schermata, con il primo brano gia'
   caricato e fermo
 - Pagina 404 per gli indirizzi inesistenti
-- Tre test con Vitest: la formattazione delle durate, il reducer dei
-  preferiti e il rendering di una card
+- Test con Vitest, oltre i tre richiesti: 64 casi in 17 file, sui reducer
+  e i selettori Redux, la chiamata all'API, la formattazione delle durate,
+  le card e la finestra di accesso
 - Sidebar che sotto i 936 px lascia il posto a una barra in alto
 
 ### Extra
@@ -35,17 +52,36 @@ gestito da Redux Toolkit e i brani presi dal proxy Deezer di Strive School.
 - Riquadri segnaposto al posto delle card durante il caricamento
 - Scorciatoie da tastiera: barra spaziatrice per riproduci e pausa, frecce per
   il brano precedente e successivo
-- Pannello laterale con la coda di riproduzione
+- Pannello laterale con la coda di riproduzione, copertine e foto degli artisti
 - Pagina del testo del brano: i versi arrivano da lrclib.net e si scorrono in
   un riquadro che li aggancia al centro, dove la riga si accende; quando il
   player cambia brano la pagina lo segue, se stava mostrando quello in ascolto;
   ci si arriva dal titolo di una card o dal brano in riproduzione nel player
+- Accesso e registrazione con email e password, appoggiati a Firebase: i
+  preferiti seguono l'account e quelli salvati prima dell'accesso si uniscono
+  ai suoi al primo ingresso
+- Anche gli artisti si possono mettere fra i preferiti, e la pagina li mostra
+  come ritratti circolari, in una sezione separata dai brani
+- Biografia dell'artista da Wikipedia, con il collegamento alla voce e la
+  licenza CC BY-SA
+- Pagina dell'artista con i brani piu' ascoltati e la discografia in ordine di
+  uscita
+- Quattro schede grandi nella home, su due colonne quando c'e' spazio: artista della settimana e tre generi
+- Album preferiti con cuore nella discografia e nella pagina album, sezione dedicata nei Preferiti e persistenza
+- Discografia e altri brani dell'artista in caroselli orizzontali; card album con artista, anno, tipo e, quando disponibili, brani e durata
+- Artista della settimana condiviso fra Home e coda, salvato fino alla settimana successiva
+- Cuore dei preferiti nel player e nella pagina brano, sincronizzato con le card
+- Navigazione Brani / Artisti / Album con pagine dedicate e caroselli per genere e scheda Riprendi l'ascolto nella sidebar
+- Sidebar sinistra comprimibile a icone, artisti circolari e copertina con play; scorrimento senza scrollbar visibile
+- Footer con le fonti dei dati e i collegamenti
 
 ## Indirizzi
 
 | Indirizzo | Cosa mostra |
 |---|---|
 | `/` | home: ascoltati di recente e tre righe di brani per genere |
+| `/artisti` | catalogo artisti con caroselli per genere |
+| `/album` | catalogo album per genere, con artisti alternati |
 | `/search?q=testo` | risultati della ricerca, con l'ordinamento |
 | `/preferiti` | i brani salvati, con conteggio e durata totale |
 | `/artista/:nome` | i brani dell'artista |
@@ -92,9 +128,14 @@ trenta secondi che parte da un punto che l'API non dichiara e che non e' lo
 stesso per tutti i brani, quindi senza quel punto non si sa a che altezza della
 canzone corrisponda il secondo che si sta ascoltando. A scegliere la riga
 accesa e' percio' lo scorrimento: si accende quella piu' vicina al centro del
-riquadro, e un clic su una riga la porta al centro. Il codice per seguire
-l'audio c'e' gia' e prende il posto dello scorrimento per i brani di cui quel
-punto sia noto, elencati in `src/dati/offsetAnteprime.ts`.
+riquadro, e un clic su una riga la porta al centro.
+
+Il codice per seguire l'audio c'e' gia' e prenderebbe il posto dello
+scorrimento per i brani di cui quel punto fosse noto, che `trova-offset.py`
+ricava trascrivendo le anteprime. **Oggi la mappa in
+`src/dati/offsetAnteprime.ts` e' vuota**, quindi il testo non scorre da solo
+per nessun brano: si legge a mano, ed e' il comportamento che si vede usando
+l'app.
 
 La pagina dell'artista cerca per nome e filtra i risultati, perche' la rotta
 della traccia porta il nome e non l'identificativo.
@@ -106,7 +147,9 @@ React Bootstrap con Bootstrap 5.3, react-icons, oxlint.
 
 Il layout e le soglie responsive si appoggiano alle utility di Bootstrap; il
 CSS del progetto tiene solo i colori e le misure specifiche, con il nesting
-nativo e una sola media query, quella dei 936 px.
+nativo e media query solo `min-width`, in fondo al file: i gradini di
+Bootstrap (576, 768, 992) piu' i 936 px della traccia, dove la sidebar diventa
+barra in alto.
 
 ## Avvio
 
@@ -128,3 +171,9 @@ npm test
 | Tag | Contenuto |
 |---|---|
 | `v1.0.0` | Sei rotte, ricerca Deezer, preferiti persistenti, player responsive con le anteprime di trenta secondi |
+| `v1.1.0` | Pagina del testo del brano da lrclib.net |
+| `v1.2.0` | Test, brano caricato all'avvio e recupero delle anteprime scadute |
+| `v1.3.0` | Biografie degli artisti da Wikipedia |
+| `v1.4.0` | Brani popolari, discografia, pannello della coda e footer |
+| `v1.5.0` | Accesso con Firebase, preferiti artisti, layout responsive |
+| `v1.6.0` | Cataloghi di artisti e album, caroselli, album preferiti, accesso in due passi, scala dei livelli |

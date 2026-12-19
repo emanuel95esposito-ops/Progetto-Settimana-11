@@ -1,10 +1,11 @@
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import type { Artist, Track } from '../types/deezer';
+import type { AlbumPreferito, Artist, Track } from '../types/deezer';
 import { db } from './firebase';
 
 export interface Preferiti {
 	brani: Track[];
 	artisti: Artist[];
+	album: AlbumPreferito[];
 }
 
 // Unione senza doppioni per id, con i locali per primi: dopo la fusione
@@ -28,6 +29,7 @@ export const leggiPreferiti = async (uid: string): Promise<Preferiti> => {
 	const istantanea = await getDoc(documento(uid));
 	const dati = istantanea.data();
 	return {
+		album: Array.isArray(dati?.album) ? dati.album : [],
 		brani: Array.isArray(dati?.brani) ? dati.brani : [],
 		artisti: Array.isArray(dati?.artisti) ? dati.artisti : [],
 	};

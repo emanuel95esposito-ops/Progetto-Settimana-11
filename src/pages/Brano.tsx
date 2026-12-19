@@ -1,6 +1,7 @@
+import { aggiungi, togli } from '../redux/likedSlice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { FaCompactDisc, FaHome, FaMicrophoneAlt } from 'react-icons/fa';
+import { FaCompactDisc, FaHome, FaMicrophoneAlt, FaHeart, FaRegHeart } from 'react-icons/fa';
 import { Link, useNavigate, useParams } from 'react-router';
 import { cercaBrano, cercaTesto, leggiVersi } from '../api';
 import type { Verso } from '../api';
@@ -13,6 +14,7 @@ import type { RootState } from '../redux/store';
 export default function Brano() {
 	const { id = '' } = useParams();
 	const [brano, setBrano] = useState<Track | null>(null);
+	const piace = useAppSelector((stato) => stato.liked.some((b) => b.id === brano?.id));
 	const [versi, setVersi] = useState<Verso[]>([]);
 	const [testoSemplice, setTestoSemplice] = useState<string | null>(null);
 	const [caricamento, setCaricamento] = useState(true);
@@ -176,10 +178,10 @@ export default function Brano() {
 				} as CSSProperties
 			}
 		>
-			<header className="text-center mb-3">
-				<h1 className="h3 mb-3">{brano.title}</h1>
+			<header className="brano-intestazione text-center mb-3">
+				<h1 className="brano-titolo h3">{brano.title}</h1>
 				<img
-					className="brano-copertina rounded-3 mb-3"
+					className="brano-copertina rounded-3"
 					src={brano.album.cover_medium}
 					alt={`Copertina di ${brano.album.title}`}
 				/>
@@ -199,6 +201,16 @@ export default function Brano() {
 					>
 						<FaCompactDisc aria-hidden="true" /> {brano.album.title}
 					</Link>
+					<button
+						type="button"
+						className={`pillola track-cuore d-inline-flex align-items-center gap-2 rounded-pill border-0 px-3 py-1${piace ? ' attivo' : ''}`}
+						aria-label={piace ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'}
+						aria-pressed={piace}
+						onClick={() => dispatch(piace ? togli(brano.id) : aggiungi(brano))}
+					>
+						{piace ? <FaHeart aria-hidden="true" /> : <FaRegHeart aria-hidden="true" />}
+						{piace ? 'Salvato' : 'Preferiti'}
+					</button>
 				</nav>
 			</header>
 

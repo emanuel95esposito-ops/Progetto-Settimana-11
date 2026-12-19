@@ -1,3 +1,4 @@
+import CuoreAlbum from '../components/CuoreAlbum';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import RigaTraccia from '../components/RigaTraccia';
@@ -69,7 +70,7 @@ export default function Album() {
 				/>
 				<div>
 					<p className="album-tipo mb-1">Album</p>
-					<h1 className="m-0">{album.title}</h1>
+					<div className="d-flex align-items-center flex-wrap gap-3"><h1 className="m-0">{album.title}</h1><CuoreAlbum album={album} /></div>
 					<p className="sottotitolo mt-2 mb-0">
 						<Link to={`/artista/${encodeURIComponent(album.artist.name)}`}>
 							{album.artist.name}

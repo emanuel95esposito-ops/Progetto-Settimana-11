@@ -1,3 +1,4 @@
+import IntestazioneCatalogo from '../components/IntestazioneCatalogo';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { cercaBrani } from '../api';
@@ -5,7 +6,6 @@ import RigaBrani from '../components/RigaBrani';
 import { SkeletonBrani } from '../components/Skeleton';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { playQueue } from '../redux/playerSlice';
-import { artistaDellaSettimana } from '../redux/selettori';
 import type { Track } from '../types/deezer';
 
 const GENERI = ['Rock', 'Pop', 'Hip Hop'];
@@ -13,11 +13,11 @@ const GENERI = ['Rock', 'Pop', 'Hip Hop'];
 const idGenere = (genere: string) =>
 	`genere-${genere.toLowerCase().replace(/\s+/g, '-')}`;
 
-// Una per riga sul telefono, due dal piccolo, quattro dall'extra large.
-const colonnaEvidenza = 'col-12 col-sm-6 col-xl-3';
+// Due per riga quando il contenuto ha spazio, anche con la coda aperta.
+const colonnaEvidenza = 'col-12 evidenza-colonna';
 
 const classeCardEvidenza =
-	'card-evidenza w-100 position-relative overflow-hidden rounded-3 border-0 d-flex align-items-end p-3 text-start text-decoration-none';
+	'card-evidenza w-100 position-relative overflow-hidden rounded-3 border-0 d-flex align-items-end p-3 p-sm-4 text-start text-decoration-none';
 
 export default function Home() {
 	const dispatch = useAppDispatch();
@@ -45,15 +45,17 @@ export default function Home() {
 		dispatch(playQueue({ brani: righe[0], indice: 0, avvia: false }));
 	}, [righe, branoCorrente, dispatch]);
 
-	const artistaDelMomento = artistaDellaSettimana(recenti);
+	const scelto = useAppSelector((s) => s.evidenza.brano);
+	const artistaDelMomento = scelto ? { artista: scelto.artist, brano: scelto } : null;
 	const generiCaricati = righe.flatMap((brani, i) =>
 		brani.length > 0 ? [{ genere: GENERI[i], copertina: brani[0].album.cover_medium }] : []
 	);
 
 	return (
 		<>
+			<IntestazioneCatalogo titolo="Cosa ascoltiamo oggi?" />
 			{(artistaDelMomento || generiCaricati.length > 0) && (
-				<section className="row g-3 mb-4" aria-label="In evidenza">
+				<section className="evidenza row g-3 mb-4" aria-label="In evidenza">
 					{artistaDelMomento && (
 						<div className={colonnaEvidenza}>
 							<Link
@@ -62,8 +64,8 @@ export default function Home() {
 								style={{ backgroundImage: `url(${artistaDelMomento.artista.picture_medium})` }}
 							>
 								<span className="position-relative">
-									<small className="d-block">Artista del momento</small>
-									<span className="fw-bold">{artistaDelMomento.artista.name}</span>
+									<small className="d-block">Artista della settimana</small>
+									<span className="fs-4 fw-bold">{artistaDelMomento.artista.name}</span>
 								</span>
 							</Link>
 						</div>
@@ -80,7 +82,7 @@ export default function Home() {
 										?.scrollIntoView({ behavior: 'smooth' })
 								}
 							>
-								<span className="position-relative fw-bold">{genere}</span>
+								<span className="position-relative fs-4 fw-bold">{genere}</span>
 							</button>
 						</div>
 					))}

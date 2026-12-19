@@ -1,3 +1,4 @@
+import Catalogo from './pages/Catalogo';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import Layout from './components/Layout';
 import Album from './pages/Album';
@@ -14,6 +15,8 @@ function App() {
 			<Routes>
 				<Route element={<Layout />}>
 					<Route index element={<Home />} />
+					<Route path="artisti" element={<Catalogo tipo="artisti" />} />
+					<Route path="album" element={<Catalogo tipo="album" />} />
 					<Route path="search" element={<SearchResults />} />
 					<Route path="preferiti" element={<Liked />} />
 					<Route path="artista/:nome" element={<Artist />} />
