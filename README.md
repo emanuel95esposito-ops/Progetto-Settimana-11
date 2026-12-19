@@ -5,13 +5,18 @@ Progetto settimanale della Settimana 11 del percorso Front-End EPICODE.
 Riproduzione dell'interfaccia di Spotify in React e TypeScript, con lo stato
 gestito da Redux Toolkit e i brani presi dal proxy Deezer di Strive School.
 
+**Provala online: https://emanuel95esposito-ops.github.io/Progetto-Settimana-11/**
+
 ![La home: sidebar, righe di brani per genere e player in riproduzione](docs/anteprima.png)
 
 ## Prima di provarla: l'ascolto richiede l'accesso
 
 Come su Spotify, per far partire un brano bisogna avere un account: al clic
 compare la finestra che invita a iscriversi o ad accedere. E' una scelta
-voluta, non un player che non funziona.
+voluta, non un player che non funziona. **Per usare l'app, quindi, il primo
+passo e' Iscriviti (o Accedi, se l'account c'e' gia').**
+
+![La finestra che chiede di iscriversi o accedere, aperta dal play di We Found Love](docs/accesso-richiesto.jpg)
 
 Registrarsi prende pochi secondi: bastano un indirizzo email e una password
 di almeno sei caratteri, senza conferma via posta.
@@ -35,9 +40,9 @@ browser.
 - Il player resta in basso dalla prima schermata, con il primo brano gia'
   caricato e fermo
 - Pagina 404 per gli indirizzi inesistenti
-- Test con Vitest, oltre i tre richiesti: 64 casi in 17 file, sui reducer
+- Test con Vitest, oltre i tre richiesti: 66 casi in 18 file, sui reducer
   e i selettori Redux, la chiamata all'API, la formattazione delle durate,
-  le card e la finestra di accesso
+  le card, la finestra di accesso e l'elenco dei brani del karaoke
 - Sidebar che sotto i 936 px lascia il posto a una barra in alto
 
 ### Extra
@@ -92,6 +97,16 @@ le proporzioni fra gli schermi sono quelle vere.
 ![Catalogo degli artisti, con caroselli per genere](docs/catalogo-artisti.jpg)
 
 ![Catalogo degli album, con artista, anno e tipo](docs/catalogo-album.jpg)
+
+### Il karaoke
+
+La pagina Karaoke raccoglie per genere i brani in cui testo e audio sono
+verificati; dalla card si apre la pagina del brano, dove il testo segue
+l'anteprima e compare il badge verde.
+
+![Pagina Karaoke con le righe Rock, Pop e Hip Hop](docs/karaoke.jpg)
+
+![Don't Stop Me Now in riproduzione: la riga accesa segue l'audio e sopra il testo c'e' il badge verde](docs/brano-in-riproduzione.jpg)
 
 ### I preferiti
 
@@ -192,6 +207,14 @@ npm run lint
 npm test
 ```
 
+### Pubblicazione
+
+A ogni push su `main` il workflow `.github/workflows/pages.yml` costruisce
+l'app e la pubblica su GitHub Pages, sotto `/Progetto-Settimana-11/`. Le chiavi
+Firebase arrivano dai segreti della repo (`VITE_FIREBASE_*`); `404.html` e'
+una copia di `index.html`, cosi' anche un indirizzo interno aperto da un link,
+come `/karaoke`, carica l'app.
+
 ## Versioni
 
 | Tag | Contenuto |
@@ -203,3 +226,4 @@ npm test
 | `v1.4.0` | Brani popolari, discografia, pannello della coda e footer |
 | `v1.5.0` | Accesso con Firebase, preferiti artisti, layout responsive |
 | `v1.6.0` | Cataloghi di artisti e album, caroselli, album preferiti, accesso in due passi, scala dei livelli |
+| `v1.7.0` | Karaoke con testo sincronizzato all'anteprima, pagina dei brani verificati e badge; pubblicazione su GitHub Pages |

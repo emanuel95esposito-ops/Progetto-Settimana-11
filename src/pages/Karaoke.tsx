@@ -7,6 +7,18 @@ import { SkeletonBrani } from '../components/Skeleton';
 import { BRANI_CERTIFICATI, GENERI_KARAOKE, INIZIO_ANTEPRIMA } from '../dati/offsetAnteprime';
 import type { Track } from '../types/deezer';
 
+// Il proxy rifiuta le raffiche di richieste (HTTP 429): il brano che non
+// arriva al primo giro si richiede una volta, dopo una breve pausa.
+const conRiprova = async (id: number, signal: AbortSignal) => {
+	try {
+		return await cercaBrano(String(id), signal);
+	} catch (errore) {
+		if (signal.aborted) throw errore;
+		await new Promise((fatto) => setTimeout(fatto, 1500));
+		return cercaBrano(String(id), signal);
+	}
+};
+
 // I brani in cui testo e audio sono verificati, una riga per genere: la card
 // porta alla pagina del brano, che li fa scorrere insieme e mostra il badge.
 export default function Karaoke() {
@@ -19,7 +31,7 @@ export default function Karaoke() {
 			// (HTTP 429) e un brano mancante non deve svuotare la pagina.
 			const risposte = await Promise.allSettled(
 				BRANI_CERTIFICATI.map(async ({ id, genere }) => ({
-					brano: await cercaBrano(String(id), controller.signal),
+					brano: await conRiprova(id, controller.signal),
 					genere,
 				}))
 			);
