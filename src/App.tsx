@@ -12,7 +12,9 @@ import SearchResults from './pages/SearchResults';
 
 function App() {
 	return (
-		<BrowserRouter>
+		// Su GitHub Pages il sito sta sotto /Progetto-Settimana-11/: BASE_URL lo
+		// riceve dalla build (--base), in sviluppo vale "/".
+		<BrowserRouter basename={import.meta.env.BASE_URL}>
 			<Routes>
 				<Route element={<Layout />}>
 					<Route index element={<Home />} />
