@@ -75,6 +75,23 @@ browser.
 - Sidebar sinistra comprimibile a icone, artisti circolari e copertina con play; scorrimento senza scrollbar visibile
 - Footer con le fonti dei dati e i collegamenti
 
+## Schermate
+
+### La stessa home a cinque larghezze
+
+Da 992 px in su la sidebar sta a sinistra e la coda a destra; sotto i 936 px
+la sidebar diventa una barra in alto, e sotto i 768 px nome utente e voci di
+menu passano nel menu del bottone a tre linee. Le cinque viste sono alla stessa scala, quindi
+le proporzioni fra gli schermi sono quelle vere.
+
+![La home a 1280, 992, 768, 576 e 375 px](docs/responsive.jpg)
+
+### I cataloghi
+
+![Catalogo degli artisti, con caroselli per genere](docs/catalogo-artisti.jpg)
+
+![Catalogo degli album, con artista, anno e tipo](docs/catalogo-album.jpg)
+
 ## Indirizzi
 
 | Indirizzo | Cosa mostra |
