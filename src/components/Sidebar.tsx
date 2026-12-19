@@ -5,7 +5,7 @@ import RiprendiAscolto from './RiprendiAscolto';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { NavLink, useNavigate } from 'react-router';
-import { FaBars, FaTimes, FaHeart, FaHome, FaSearch, FaSpotify } from 'react-icons/fa';
+import { FaBars, FaTimes, FaHeart, FaHome, FaMicrophoneAlt, FaSearch, FaSpotify } from 'react-icons/fa';
 import UtenteCollegato from '../auth/UtenteCollegato';
 import { apriAccesso } from '../redux/authSlice';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
@@ -110,6 +110,9 @@ export default function Sidebar() {
 					</NavLink>
 					<NavLink to="/preferiti" className={classeLink} aria-label="Preferiti" title="Preferiti">
 						<FaHeart aria-hidden="true" /> <span className="sidebar-etichetta">Preferiti</span>
+					</NavLink>
+					<NavLink to="/karaoke" className={classeLink} aria-label="Karaoke" title="Karaoke">
+						<FaMicrophoneAlt aria-hidden="true" /> <span className="sidebar-etichetta">Karaoke</span>
 					</NavLink>
 				</nav>
 				{artisti.length > 0 && (

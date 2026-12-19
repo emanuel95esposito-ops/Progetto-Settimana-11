@@ -903,10 +903,11 @@ body {
 	color: var(--text-secondary);
 	text-align: center;
 	font-size: 0.85rem;
+}
 
-	&.in-ascolto {
-		color: var(--text-primary);
-	}
+.badge-fedelta {
+	background-color: var(--accent);
+	color: #000;
 }
 
 .discografia {

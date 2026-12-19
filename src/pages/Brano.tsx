@@ -1,12 +1,12 @@
 import { aggiungi, togli } from '../redux/likedSlice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { FaCompactDisc, FaHome, FaMicrophoneAlt, FaHeart, FaRegHeart } from 'react-icons/fa';
+import { FaCheckCircle, FaCompactDisc, FaHome, FaMicrophoneAlt, FaHeart, FaRegHeart } from 'react-icons/fa';
 import { Link, useNavigate, useParams } from 'react-router';
 import { cercaBrano, cercaTesto, leggiVersi } from '../api';
 import type { Verso } from '../api';
 import type { Track } from '../types/deezer';
-import { OFFSET_ANTEPRIME } from '../dati/offsetAnteprime';
+import { INIZIO_ANTEPRIMA, anteprimaAllineabile, certificato } from '../dati/offsetAnteprime';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { playQueue } from '../redux/playerSlice';
 import type { RootState } from '../redux/store';
@@ -87,11 +87,11 @@ export default function Brano() {
 		return () => controllore.abort();
 	}, [id, dispatch]);
 
-	// L'anteprima di Deezer e' un estratto di trenta secondi che parte da un
-	// punto che l'API non dichiara e che non e' lo stesso per tutti i brani.
-	// Per quelli della home e' stato ricavato in anticipo, e solo per quelli
-	// il testo puo' seguire l'audio.
-	const offset = OFFSET_ANTEPRIME[id];
+	// L'anteprima di Deezer e' un estratto di trenta secondi che parte quasi
+	// sempre a INIZIO_ANTEPRIMA: il testo la segue da li', tranne nei brani
+	// troppo corti perche' quel punto sia possibile.
+	const offset =
+		brano && anteprimaAllineabile(brano.duration) ? INIZIO_ANTEPRIMA : undefined;
 	const sincronizzato =
 		offset !== undefined &&
 		branoInAscolto !== null &&
@@ -101,7 +101,7 @@ export default function Brano() {
 	// nel brano e' il punto da cui parte l'anteprima piu' quanto ne e' stato
 	// riprodotto.
 	const indiceCorrente = useMemo(() => {
-		if (!sincronizzato) return -1;
+		if (!sincronizzato || offset === undefined) return -1;
 		const tempoNelBrano = offset + progresso;
 		let trovato = -1;
 		for (const [posizione, verso] of versi.entries()) {
@@ -216,11 +216,14 @@ export default function Brano() {
 
 			{versi.length > 0 ? (
 				<>
-					{sincronizzato ? (
-						<p className="avviso-sincronia in-ascolto">
-							Il testo sta seguendo l’anteprima in riproduzione.
+					{offset !== undefined && certificato(brano.id) && (
+						<p className="text-center mb-2">
+							<span className="badge-fedelta d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1 fw-bold small">
+								<FaCheckCircle aria-hidden="true" /> Testo e audio sincronizzati: verificato
+							</span>
 						</p>
-					) : (
+					)}
+					{!sincronizzato && (
 						<p className="avviso-sincronia">
 							{offset === undefined
 								? 'Scorri il testo: la riga al centro si accende.'

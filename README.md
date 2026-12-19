@@ -74,6 +74,7 @@ browser.
 - Navigazione Brani / Artisti / Album con pagine dedicate e caroselli per genere e scheda Riprendi l'ascolto nella sidebar
 - Sidebar sinistra comprimibile a icone, artisti circolari e copertina con play; scorrimento senza scrollbar visibile
 - Footer con le fonti dei dati e i collegamenti
+- Karaoke: il testo segue l'anteprima da solo, con una pagina dedicata ai brani verificati e un badge nella pagina del brano
 
 ## Schermate
 
@@ -110,6 +111,7 @@ Brani, artisti e album in tre sezioni, con conteggio e durata totale dei brani.
 | `/artista/:nome` | i brani dell'artista |
 | `/album/:id` | le tracce dell'album |
 | `/brano/:id` | il testo del brano, con il verso corrente evidenziato |
+| `/karaoke` | i brani in cui testo e audio sono verificati |
 | qualunque altro | pagina non trovata |
 
 ## Lo stato
@@ -146,19 +148,20 @@ Il testo dei brani arriva invece da `https://lrclib.net/api/search`, un
 archivio aperto che non richiede chiavi e restituisce i versi con il tempo di
 ciascuno.
 
-Il testo non scorre pero' da solo: l'anteprima di Deezer e' un estratto di
-trenta secondi che parte da un punto che l'API non dichiara e che non e' lo
-stesso per tutti i brani, quindi senza quel punto non si sa a che altezza della
-canzone corrisponda il secondo che si sta ascoltando. A scegliere la riga
-accesa e' percio' lo scorrimento: si accende quella piu' vicina al centro del
-riquadro, e un clic su una riga la porta al centro.
+Il testo segue l'anteprima da solo: l'anteprima di Deezer e' un estratto di
+trenta secondi che parte da un punto che l'API non dichiara. Quel punto e' stato
+misurato trascrivendo diciotto anteprime con Whisper e cercando le parole
+riconosciute nel testo sincronizzato: in 15 casi su 17 misurabili l'anteprima
+parte a **48 secondi** dall'inizio del brano. La riga accesa e' quindi l'ultima
+il cui tempo e' passato, contando 48 secondi piu' quanto si e' ascoltato.
 
-Il codice per seguire l'audio c'e' gia' e prenderebbe il posto dello
-scorrimento per i brani di cui quel punto fosse noto, che `trova-offset.py`
-ricava trascrivendo le anteprime. **Oggi la mappa in
-`src/dati/offsetAnteprime.ts` e' vuota**, quindi il testo non scorre da solo
-per nessun brano: si legge a mano, ed e' il comportamento che si vede usando
-l'app.
+Non vale sempre: in *Rolling in the Deep* la misura non torna, e sotto i 78
+secondi di durata 48 + 30 supererebbe la fine del brano. In questi ultimi il
+testo resta fermo e si scorre a mano, con la riga piu' vicina al centro che si
+accende. Per gli altri il testo segue l'audio, ma la garanzia c'e' solo per gli
+undici brani in cui la misura ha dato almeno tre frasi concordi: sono quelli
+della pagina **Karaoke** e del badge verde «verificato» nella pagina del brano.
+L'elenco sta in `src/dati/offsetAnteprime.ts`.
 
 La pagina dell'artista cerca per nome e filtra i risultati, perche' la rotta
 della traccia porta il nome e non l'identificativo.

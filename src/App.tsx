@@ -5,6 +5,7 @@ import Album from './pages/Album';
 import Brano from './pages/Brano';
 import Artist from './pages/Artist';
 import Home from './pages/Home';
+import Karaoke from './pages/Karaoke';
 import Liked from './pages/Liked';
 import NotFound from './pages/NotFound';
 import SearchResults from './pages/SearchResults';
@@ -19,6 +20,7 @@ function App() {
 					<Route path="album" element={<Catalogo tipo="album" />} />
 					<Route path="search" element={<SearchResults />} />
 					<Route path="preferiti" element={<Liked />} />
+					<Route path="karaoke" element={<Karaoke />} />
 					<Route path="artista/:nome" element={<Artist />} />
 					<Route path="album/:id" element={<Album />} />
 					<Route path="brano/:id" element={<Brano />} />
