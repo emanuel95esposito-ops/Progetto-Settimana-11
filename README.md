@@ -92,6 +92,12 @@ le proporzioni fra gli schermi sono quelle vere.
 
 ![Catalogo degli album, con artista, anno e tipo](docs/catalogo-album.jpg)
 
+### I preferiti
+
+Brani, artisti e album in tre sezioni, con conteggio e durata totale dei brani.
+
+![Pagina dei preferiti con brani, artisti e album](docs/preferiti.jpg)
+
 ## Indirizzi
 
 | Indirizzo | Cosa mostra |
